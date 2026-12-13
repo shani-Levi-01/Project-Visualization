@@ -227,6 +227,11 @@ def hero(title: str, subtitle: str, kicker: str, note: str = "", why: str = "") 
 
 
 @st.cache_data(show_spinner="Loading chart…")
+def _read_html(path_str: str, version: float) -> str:
+    """Cached read. `version` is the file's modification time, so a new upload is picked up right away."""
+    return Path(path_str).read_text(encoding="utf-8")
+
+
 def team_html(script: str, html_rel: str) -> str:
     """Return the team's HTML page as-is; run its script once if the HTML does not exist yet."""
     path = HERE / html_rel
@@ -234,7 +239,7 @@ def team_html(script: str, html_rel: str) -> str:
         # BROWSER=true -> the script's webbrowser.open() does nothing on the server
         subprocess.run([sys.executable, str(HERE / script)], cwd=HERE, check=True,
                        env={**os.environ, "BROWSER": "true"})
-    return path.read_text(encoding="utf-8")
+    return _read_html(str(path), path.stat().st_mtime)
 
 
 # Shown inside the dashboard only: give every team chart the dashboard's background so the page looks uniform.
@@ -348,9 +353,9 @@ HELP = {
       <li><b>Year slider</b> and <b>▶ Play</b>: move through the years. The slider only offers years in which
           the selected countries have wage data. The title and the slider stay on top while you scroll.</li>
       <li>The scale is the same for every year, so bar lengths can be compared between years.</li>
-      <li><b>Burger calculator</b> (below the chart): enter the minutes you worked and a country to see how many
-          Big Macs that buys. By default it uses the chart's year and countries; you can pick another year and
-          other countries with <b>Compare to</b>, and go back with <b>Same as chart</b>.</li>
+      <li><b>How many Big Macs?</b> (the burger button in the bar) opens a calculator in its own window:
+          enter the minutes you worked to see how many Big Macs they buy. It has its own red question mark
+          that explains how to use it.</li>
       <li>Hover a bar for its exact value. Selected countries without wage data that year are listed under the chart.</li>
       </ul>""",
     "t3a": """<b>What you see:</b> each circle is a country, measured from its first year in the data.
