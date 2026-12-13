@@ -2,7 +2,8 @@
 Task 1 - Work time to afford one Big Mac (interactive).
 
 * Bar chart: minutes of work at the average wage needed for one Big Mac, burger at the end of each bar.
-* Choose countries (search / select all / clear), year slider + Play to run through the years.
+* Choose countries from a popup menu grouped by region (search / select all / clear),
+  year slider + Play to run through the years.
 * "How many Big Macs can my work buy?" - enter the minutes you worked, pick a country,
   and see how many burgers that work time buys there (and in the other selected countries).
 
@@ -15,6 +16,8 @@ from pathlib import Path
 
 import pandas as pd
 from plotly.offline import get_plotlyjs
+
+from country_picker import PICKER_CSS, PICKER_JS
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "data" / "processed" / "bigmac_clean.csv"
@@ -44,6 +47,8 @@ panel = panel[panel["year"].isin(years)]
 data = {int(y): {r["name"]: round(float(r["minutes_work_avg_wage"]), 2) for _, r in g.iterrows()}
         for y, g in panel.groupby("year")}
 countries = sorted(panel["name"].unique())
+region_of = panel.groupby("name")["region"].last().to_dict()
+country_list = [{"name": c, "region": str(region_of.get(c, "Other"))} for c in countries]
 defaults = [c for c in DEFAULT_COUNTRIES if c in countries] or countries[:10]
 default_year = DEFAULT_YEAR if DEFAULT_YEAR in years else years[-1]
 
@@ -74,17 +79,15 @@ body{margin:0;background:#f5f7fa;color:#243448;font:14px Arial,sans-serif}
 main{max-width:1180px;margin:18px auto;padding:0 16px}
 h1{font-size:25px;margin:0 0 6px;color:#1B5E20;text-align:center}
 .sub{margin:0 0 14px;color:#596779;text-align:center}
-.layout{display:grid;grid-template-columns:215px minmax(0,1fr);gap:15px;align-items:start}
-aside,.panel,.calc{background:#fff;border:1px solid #dce2e8;border-radius:9px;padding:13px}
-aside{position:sticky;top:12px}
-#countries{max-height:420px;overflow:auto;margin-top:8px}
-#countries label{display:block;padding:4px 0;cursor:pointer}
-#countries label[hidden]{display:none}
-input[type=search]{width:100%;padding:8px;border:1px solid #cbd4df;border-radius:5px;margin:9px 0 6px}
+.panel,.calc{background:#fff;border:1px solid #dce2e8;border-radius:9px;padding:13px}
 input[type=checkbox]{accent-color:#2E7D32}
 button{background:#fff;border:1px solid #cbd4df;border-radius:5px;padding:5px 9px;cursor:pointer;margin:2px;font:inherit}
 button:hover{background:#edf2f7}
 .panel{min-width:0}
+.stick{position:sticky;top:0;z-index:40;background:#f5f7fa;padding:8px 0 6px;margin-bottom:8px}
+.stick h1{margin-bottom:2px}.stick .sub{margin-bottom:8px}
+.stick .controls{background:#fff;border:1px solid #dce2e8;border-radius:9px;padding:8px 12px;margin:0}
+#yearHint{font-size:12px;color:#657384}
 #chart{width:100%;min-width:0}
 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:4px}
 .scale{font-size:13px;color:#596779;display:flex;align-items:center;gap:5px}
@@ -110,83 +113,83 @@ button:hover{background:#edf2f7}
 #compare{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 18px}
 #compare div{display:flex;justify-content:space-between;border-bottom:1px solid #eef1f4;padding:3px 0}
 #compare .me{font-weight:bold;color:#1B5E20}
-@media(max-width:700px){.layout{grid-template-columns:1fr}aside{position:static}#countries{max-height:160px}}
+__PICKER_CSS__
 </style><script>__PLOTLY__</script></head><body><main>
-<h1 id="title">Work Time to Afford One Big Mac</h1>
-<p class="sub">Minutes of work at the average hourly wage needed to buy one Big Mac</p>
-<div class="layout">
- <aside>
-  <strong>Select countries</strong>
-  <input id="search" type="search" placeholder="Search countries" aria-label="Search countries">
-  <div><button id="all">Select all</button><button id="clear">Clear</button><button id="reset">Reset</button></div>
-  <div id="countries"></div>
-  <p id="count"></p>
- </aside>
+<div class="stick">
+ <h1 id="title">Work Time to Afford One Big Mac</h1>
+ <p class="sub">Minutes of work at the average hourly wage needed to buy one Big Mac</p>
+ <div class="controls">
+  <span id="picker"></span>
+  <button id="play">&#9654; Play</button>
+  <span>Year</span><input id="year" type="range" min="0" step="1" aria-label="Year">
+  <span id="yearLabel"></span>
+  <span id="yearHint"></span>
+ </div>
+</div>
+<div>
  <section class="panel">
-  <div class="controls">
-   <button id="play">&#9654; Play</button>
-   <span>Year</span><input id="year" type="range" min="0" step="1" aria-label="Year">
-   <span id="yearLabel"></span>
-   <label class="scale"><input type="checkbox" id="fixed" checked> Same scale for all years</label>
-  </div>
   <div id="chart"></div>
   <p id="missing" class="note"></p>
-  <p class="note">With "Same scale for all years" on, bar lengths can be compared across years; turn it off to fit the scale to the current year.
-  Wage data: OECD / ILO. Countries without wage data for a year are listed above the source note.</p>
+  <p class="note">The slider only shows years in which at least one of the selected countries has wage data; a country without data
+  in a year is left out of that year. The scale is the same for all years, so bar lengths can be compared between years.
+  Wage data: OECD / ILO.</p>
  </section>
 </div>
 <section class="calc">
  <button id="calcToggle" class="burgerBtn"><img alt="" src="__BURGER__">How many Big Macs can my work buy?</button>
  <div id="calcBody" hidden>
   <div class="row">
-   <label>I worked <input id="mins" type="number" min="1" step="10" value="200"> minutes</label>
+   <label>I worked <input id="mins" type="number" min="10" step="10" value="200"> minutes</label>
    <label>in <select id="calcCountry"></select></label>
+   <label>in <select id="calcYear"></select></label>
+  </div>
+  <div class="row" style="margin-top:10px">
+   <span id="cmpPicker"></span>
+   <button id="cmpSync" type="button">Same as chart</button>
+   <span class="note" id="cmpNote"></span>
   </div>
   <div id="err"></div>
   <div id="calcResult"></div>
   <div id="burgerRow"></div>
   <div id="compare"></div>
-  <p class="note">Based on the average hourly wage in each country and year. Switch countries or move the year slider to compare.</p>
+  <p class="note">Based on the average hourly wage in each country and year. By default the year and the comparison countries follow
+  the chart above; choose another year or other countries to compare freely, and press "Same as chart" to follow the chart again.</p>
  </div>
 </section>
 </main>
 <script>
-const DATA=__DATA__, YEARS=__YEARS__, COUNTRIES=__COUNTRIES__, DEFAULTS=__DEFAULTS__, BURGER="__BURGER__";
+const DATA=__DATA__, YEARS=__YEARS__, COUNTRIES=__COUNTRIES__, COUNTRY_LIST=__COUNTRY_LIST__, DEFAULTS=__DEFAULTS__, BURGER="__BURGER__";
 const selected=new Set(DEFAULTS);
 const slider=document.getElementById('year');
-slider.max=YEARS.length-1; slider.value=YEARS.indexOf(__DEFAULT_YEAR__);
-const list=document.getElementById('countries');
-for(const c of COUNTRIES){
-  const l=document.createElement('label'), cb=document.createElement('input');
-  cb.type='checkbox'; cb.checked=selected.has(c); cb.dataset.country=c;
-  cb.onchange=()=>{cb.checked?selected.add(c):selected.delete(c); draw()};
-  l.append(cb,document.createTextNode(' '+c)); list.append(l);
-}
-function sync(){for(const cb of list.querySelectorAll('input'))cb.checked=selected.has(cb.dataset.country); draw()}
-document.getElementById('search').oninput=e=>{const q=e.target.value.toLowerCase();for(const l of list.children)l.hidden=!l.textContent.toLowerCase().includes(q)};
-document.getElementById('all').onclick=()=>{COUNTRIES.forEach(c=>selected.add(c)); sync()};
-document.getElementById('clear').onclick=()=>{selected.clear(); sync()};
-document.getElementById('reset').onclick=()=>{selected.clear(); DEFAULTS.forEach(c=>selected.add(c)); sync()};
+let curYear=__DEFAULT_YEAR__, avail=[];
+__PICKER_JS__
+const picker=countryPicker({mount:document.getElementById('picker'),countries:COUNTRY_LIST,selected,defaults:DEFAULTS,onChange:()=>{setAvail();draw()}});
 
-const year=()=>YEARS[+slider.value];
-function xMax(rows){
-  let m=0;
-  if(document.getElementById('fixed').checked){for(const y of YEARS)for(const c of selected){const v=DATA[y][c]; if(v!=null&&v>m)m=v}}
-  else{for(const r of rows)m=Math.max(m,r.v)}
+// the slider only offers years in which at least one selected country has data
+function setAvail(){
+  avail=YEARS.filter(y=>[...selected].some(c=>DATA[y][c]!=null));
+  if(avail.length&&!avail.includes(curYear))
+    curYear=avail.reduce((b,y)=>Math.abs(y-curYear)<Math.abs(b-curYear)?y:b,avail[0]);   // nearest year with data
+  slider.max=Math.max(0,avail.length-1); slider.value=Math.max(0,avail.indexOf(curYear)); slider.disabled=avail.length<2;
+  document.getElementById('yearHint').textContent=avail.length?('('+avail.length+' year'+(avail.length===1?'':'s')+' with data)'):'';
+}
+const year=()=>curYear;
+function xMax(){                         // same scale for every year: longest bar of the selection in any year
+  let m=0; for(const y of YEARS)for(const c of selected){const v=DATA[y][c]; if(v!=null&&v>m)m=v}
   return Math.max(10,m*1.22);            // room for the burger + label after the longest bar
 }
-document.getElementById('fixed').onchange=()=>draw();
 function draw(){
+  const chart=document.getElementById('chart');
+  if(!avail.length){Plotly.purge(chart); chart.innerHTML='<p class="note" style="font-size:14px">Choose countries from the Countries menu to see the chart.</p>';
+    document.getElementById('yearLabel').textContent=''; document.getElementById('missing').textContent='';
+    document.getElementById('title').textContent='Work Time to Afford One Big Mac'; updateCalc(); return}
   const y=year(); document.getElementById('yearLabel').textContent=y;
   document.getElementById('title').textContent='Work Time to Afford One Big Mac, by Country ('+y+')';
-  document.getElementById('count').textContent=selected.size+' selected / '+COUNTRIES.length+' available';
   const rows=[...selected].filter(c=>DATA[y][c]!=null).map(c=>({c,v:DATA[y][c]})).sort((a,b)=>a.v-b.v);
   const missing=[...selected].filter(c=>DATA[y][c]==null).sort();
-  document.getElementById('missing').textContent=missing.length?('No wage data for '+y+': '+missing.join(', ')):'';
-  const chart=document.getElementById('chart');
-  if(!rows.length){Plotly.purge(chart); chart.innerHTML='<p class="note">Select countries with data for this year.</p>'; updateCalc(); return}
+  document.getElementById('missing').textContent=missing.length?('Not shown in '+y+' (no wage data): '+missing.join(', ')):'';
   if(chart.querySelector('p'))chart.innerHTML='';
-  const X=xMax(rows), idx=rows.map((r,i)=>i);
+  const X=xMax(), idx=rows.map((r,i)=>i);
   const trace={type:'bar',orientation:'h',x:rows.map(r=>r.v),y:idx,width:0.5,marker:{color:'#66BB6A'},
     customdata:rows.map(r=>r.c),hovertemplate:'<b>%{customdata}</b><br>%{x:.1f} minutes of work<extra></extra>'};
   const layout={
@@ -202,30 +205,49 @@ function draw(){
   Plotly.react(chart,[trace],layout,{displaylogo:false,responsive:true});
   updateCalc();
 }
-slider.oninput=draw;
+slider.oninput=()=>{curYear=avail[+slider.value];draw()};
 
 let timer=null; const playBtn=document.getElementById('play');
 function stop(){clearInterval(timer); timer=null; playBtn.innerHTML='&#9654; Play'}
 playBtn.onclick=()=>{
   if(timer){stop(); return}
-  if(+slider.value>=YEARS.length-1)slider.value=0;
+  if(avail.length<2)return;
+  if(+slider.value>=avail.length-1){slider.value=0;curYear=avail[0]}
   playBtn.innerHTML='&#10074;&#10074; Pause'; draw();
-  timer=setInterval(()=>{if(+slider.value>=YEARS.length-1){stop(); return} slider.value=+slider.value+1; draw()},1200);
+  timer=setInterval(()=>{if(+slider.value>=avail.length-1){stop(); return} slider.value=+slider.value+1; curYear=avail[+slider.value]; draw()},1200);
 };
 
 // ------------------------------------------------ "How many Big Macs can my work buy?"
-const calcBody=document.getElementById('calcBody'), sel=document.getElementById('calcCountry'), minsIn=document.getElementById('mins');
+// Year and comparison countries follow the chart by default; the user can pick their own.
+const calcBody=document.getElementById('calcBody'), sel=document.getElementById('calcCountry'),
+      ysel=document.getElementById('calcYear'), minsIn=document.getElementById('mins');
+const compare=new Set(selected); let cmpSynced=true;
+const REGION_OF=Object.fromEntries(COUNTRY_LIST.map(c=>[c.name,c.region]));
+const cmpPicker=countryPicker({mount:document.getElementById('cmpPicker'),countries:COUNTRY_LIST,selected:compare,
+  defaults:DEFAULTS,label:'Compare to',onChange:()=>{cmpSynced=false;updateCalc()}});
+document.getElementById('cmpSync').onclick=()=>{cmpSynced=true;updateCalc()};
+ysel.innerHTML='<option value="">Same as chart</option>'+YEARS.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
 document.getElementById('calcToggle').onclick=()=>{calcBody.hidden=!calcBody.hidden; updateCalc()};
-minsIn.oninput=updateCalc; sel.onchange=updateCalc;
+minsIn.oninput=updateCalc; sel.onchange=updateCalc; ysel.onchange=updateCalc;
 const MAX_ICONS=30;
-const one=v=>(Math.floor(v*10+1e-9)/10).toFixed(1);   // always round DOWN (10.99 -> 10.9)
 function burgerImg(){const i=document.createElement('img'); i.src=BURGER; i.alt=''; return i}
+const calcYear=()=>ysel.value?+ysel.value:year();
+function fillCountries(y){                 // all countries with data that year, grouped by region
+  const prev=sel.value, have=COUNTRIES.filter(c=>DATA[y][c]!=null);
+  const regions=[...new Set(have.map(c=>REGION_OF[c]))].sort();
+  sel.innerHTML=regions.map(r=>'<optgroup label="'+r+'">'+have.filter(c=>REGION_OF[c]===r).sort()
+     .map(c=>'<option>'+c+'</option>').join('')+'</optgroup>').join('');
+  const firstSel=[...selected].find(c=>DATA[y][c]!=null);
+  sel.value=have.includes(prev)?prev:(firstSel||have[0]||'');
+}
 function updateCalc(){
   if(calcBody.hidden)return;
-  const y=year(), avail=COUNTRIES.filter(c=>DATA[y][c]!=null), prev=sel.value;
-  sel.innerHTML=''; for(const c of avail){const o=document.createElement('option'); o.value=o.textContent=c; sel.append(o)}
-  const firstSel=[...selected].find(c=>DATA[y][c]!=null);
-  sel.value=avail.includes(prev)?prev:(firstSel||avail[0]||'');
+  if(cmpSynced){compare.clear();selected.forEach(c=>compare.add(c));cmpPicker.label();
+    for(const cb of document.querySelectorAll('#cmpPicker input[type=checkbox]'))cb.checked=compare.has(cb.dataset.country)}
+  document.getElementById('cmpSync').disabled=cmpSynced;
+  document.getElementById('cmpNote').textContent=cmpSynced?'(following the chart)':'';
+  const y=calcYear(); ysel.options[0].textContent='Same as chart ('+year()+')';
+  fillCountries(y);
   const err=document.getElementById('err'), res=document.getElementById('calcResult'), row=document.getElementById('burgerRow'), cmp=document.getElementById('compare');
   const m=parseFloat(minsIn.value);
   row.innerHTML=''; cmp.innerHTML='';
@@ -234,19 +256,27 @@ function updateCalc(){
   if(!sel.value){res.textContent='No wage data for '+y+'.'; return}
   const per=DATA[y][sel.value], n=m/per;
   res.innerHTML=m+' minutes of work in '+sel.value+' ('+y+') buys <b>'+Math.floor(n)+'</b> Big Mac'+(Math.floor(n)===1?'':'s')+
-    ' <span class="note">(1 Big Mac = '+per.toFixed(0)+' min)</span>';
-  const full=Math.floor(n), shown=Math.min(full,MAX_ICONS), frac=n-full;
+    ' <span class="note">(1 Big Mac = '+per.toFixed(1)+' min)</span>';
+  const full=Math.floor(n), shown=Math.min(full,MAX_ICONS);
   for(let i=0;i<shown;i++)row.append(burgerImg());
   if(full>MAX_ICONS){const t=document.createElement('span'); t.className='note'; t.textContent=' + '+(full-MAX_ICONS)+' more'; row.append(t)}
   if(full===0){const t=document.createElement('span'); t.className='note'; t.textContent='Not enough for one Big Mac'; row.append(t)}
-  const others=[...selected].filter(c=>DATA[y][c]!=null).map(c=>({c,n:m/DATA[y][c]})).sort((a,b)=>b.n-a.n);
+  const list=[...new Set([sel.value,...compare])];
+  const others=list.filter(c=>DATA[y][c]!=null).map(c=>({c,n:m/DATA[y][c]})).sort((a,b)=>b.n-a.n);
   for(const o of others){const d=document.createElement('div'); if(o.c===sel.value)d.className='me';
     d.innerHTML='<span>'+o.c+'</span><span><b>'+Math.floor(o.n)+'</b> Big Mac'+(Math.floor(o.n)===1?'':'s')+'</span>'; cmp.append(d)}
+  const none=list.filter(c=>DATA[y][c]==null);
+  if(none.length){const d=document.createElement('p');d.className='note';d.style.gridColumn='1/-1';
+    d.textContent='No wage data in '+y+' for: '+none.sort().join(', ');cmp.append(d)}
 }
+setAvail();
 draw();
 </script></body></html>"""
 
-html = (html.replace("__PLOTLY__", get_plotlyjs())
+html = (html.replace("__PICKER_CSS__", PICKER_CSS)
+            .replace("__PICKER_JS__", PICKER_JS)
+            .replace("__COUNTRY_LIST__", json.dumps(country_list))
+            .replace("__PLOTLY__", get_plotlyjs())
             .replace("__BURGER__", BURGER_URI)
             .replace("__DATA__", json.dumps(data))
             .replace("__YEARS__", json.dumps(years))
