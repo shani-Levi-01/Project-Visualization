@@ -18,7 +18,7 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="מדד הביג מאק", page_icon="🍔", layout="wide")
+st.set_page_config(page_title="Big Mac Index", page_icon="🍔", layout="wide")
 
 HERE = Path(__file__).parent
 
@@ -49,9 +49,9 @@ CSS = f"""
   .stApp, .home, .mc-hero, .mc-note {{ font-family: Heebo, "Segoe UI", Arial, sans-serif; }}
   header[data-testid="stHeader"] {{ background: {GREEN}; border-bottom: 3px solid {YELLOW}; }}
   header[data-testid="stHeader"] * {{ color: #fff !important; }}
-  header[data-testid="stHeader"]::before {{ content: "מדד הביג מק"; position: absolute; left: 28px; top: 50%;
+  header[data-testid="stHeader"]::before {{ content: "Big Mac Index"; position: absolute; left: 28px; top: 50%;
       transform: translateY(-50%); color: #fff; font-family: Heebo, sans-serif; font-weight: 900; font-size: 1.15rem; }}
-  header[data-testid="stHeader"]::after {{ content: ""; position: absolute; left: 142px; top: 50%;
+  header[data-testid="stHeader"]::after {{ content: ""; position: absolute; left: 160px; top: 50%;
       transform: translateY(-50%); width: 34px; height: 30px;
       background: url("{HEADER_BURGER}") no-repeat center / contain; }}
   section[data-testid="stSidebar"] > div {{ background: {DARK}; }}
@@ -68,10 +68,10 @@ CSS = f"""
                letter-spacing: 0; }}
   .mc-hero h1 {{ color: {DARK}; font-weight: 900; font-family: Heebo, sans-serif; letter-spacing: -.5px; margin: .5rem 0 .2rem; font-size: 2.1rem; }}
   .mc-hero p {{ margin: 0; font-size: 1.05rem; color: {GREY}; }}
-  .mc-hero, .mc-note {{ direction: rtl; text-align: right; }}
+  .mc-hero, .mc-note {{ direction: ltr; text-align: left; }}
   .mc-hero {{ position: relative; }}
   .mc-why {{ margin-top: 14px; padding: 10px 14px; background: {CREAM}; border-radius: 12px;
-      border-right: 4px solid {GREEN}; color: {BROWN}; font-size: .95rem; line-height: 1.6; max-width: 900px; }}
+      border-left: 4px solid {GREEN}; color: {BROWN}; font-size: .95rem; line-height: 1.6; max-width: 900px; }}
   .mc-why b {{ color: {GREEN}; margin-left: 4px; }}
   .mc-help-row {{ position: relative; height: 34px; margin-bottom: -6px; z-index: 50; }}
   .mc-help {{ position: absolute; left: 6px; top: 0; z-index: 50; }}
@@ -83,51 +83,55 @@ CSS = f"""
   .mc-help summary::-webkit-details-marker {{ display: none; }}
   .mc-help summary:hover {{ transform: scale(1.08); }}
   .mc-help[open] summary {{ background: #B81F15; }}
-  .mc-bubble {{ direction: rtl; text-align: right; position: absolute; left: 0; top: 46px; width: 300px; background: #fff; color: {DARK};
+  .mc-bubble {{ direction: ltr; text-align: left; position: absolute; left: 0; top: 46px; width: 380px; background: #fff; color: {DARK};
       border-radius: 14px; padding: 12px 14px; font-size: .95rem; line-height: 1.5;
       box-shadow: 0 8px 24px rgba(0,0,0,.16); border: 1px solid #EFE6D6; }}
+  .mc-bubble ul {{ margin: 6px 0 0; padding-left: 18px; }}
+  .mc-bubble li {{ margin: 3px 0; }}
+  .mc-bubble b {{ color: {GREEN}; }}
   .mc-bubble::before {{ content: ""; position: absolute; left: 11px; top: -7px; width: 12px; height: 12px;
       background: #fff; border-left: 1px solid #EFE6D6; border-top: 1px solid #EFE6D6; transform: rotate(45deg); }}
-  .mc-note {{ background: #fff; border-right: 6px solid {YELLOW}; border-radius: 10px;
+  .mc-note {{ background: #fff; border-left: 6px solid {YELLOW}; border-radius: 10px;
              padding: 10px 14px; color: {DARK}; margin-bottom: 12px; }}
 
   /* home page (RTL) */
-  .home {{ direction: rtl; text-align: right; font-family: "Segoe UI", Arial, sans-serif; color: {BROWN}; }}
+  .home {{ direction: ltr; text-align: left; font-family: Heebo, "Segoe UI", Arial, sans-serif; color: {BROWN}; }}
   .home-hero {{ background: #fff; border-radius: 22px; padding: 30px 30px 26px;
                box-shadow: 0 2px 10px rgba(90,46,18,.07); margin-bottom: 22px; }}
   .home-kicker {{ display: inline-block; background: {YELLOW}; color: {DARK}; font-weight: 700; border-radius: 999px;
                  padding: 2px 12px; font-size: .78rem; }}
   .home-hero h1 {{ margin: 4px 0 8px; font-size: 2rem; font-weight: 900; letter-spacing: -.5px; line-height: 1.2; color: {DARK}; }}
-  .home-hero p {{ margin: 0; font-size: 1.02rem; max-width: 760px; color: {GREY}; line-height: 1.6; }}
+  .home-hero p {{ margin: 0; font-size: 1.02rem; max-width: none; color: {GREY}; line-height: 1.6; }}
   .stats {{ display: flex; gap: 14px; flex-wrap: wrap; margin-top: 20px; }}
   .stat {{ flex: 1 1 160px; background: {CREAM}; border-radius: 16px; padding: 14px 18px;
-          border-right: 4px solid {YELLOW}; }}
+          border-left: 4px solid {YELLOW}; }}
   .stat .v {{ font-size: 1.7rem; white-space: nowrap; font-weight: 900; color: {RED}; line-height: 1; }}
   .stat .l {{ font-size: .9rem; color: {BROWN}; margin-top: 4px; font-weight: 700; }}
 
   .qcard {{ background: #fff; border-radius: 20px; padding: 18px 18px 14px; border-top: 8px solid {YELLOW};
-           box-shadow: 0 2px 10px rgba(90,46,18,.07); min-height: 500px; transition: transform .15s, box-shadow .15s; }}
+           box-shadow: 0 2px 10px rgba(90,46,18,.07); min-height: 455px; transition: transform .15s, box-shadow .15s; }}
   .qcard:hover {{ transform: translateY(-3px); box-shadow: 0 8px 20px rgba(90,46,18,.12); }}
   .qcard .num {{ font-size: .8rem; font-weight: 900; color: {RED}; }}
-  .qcard h2 {{ margin: 6px 0 8px; font-size: 1.15rem; font-weight: 800; line-height: 1.35; color: {BROWN}; min-height: 8.5em; }}
+  .qcard h2 {{ margin: 6px 0 8px; font-size: 1.15rem; font-weight: 700; line-height: 1.35; color: {BROWN}; min-height: 5.75em !important; font-family: Heebo, sans-serif !important; }}
+  .home [data-testid="stHeaderActionElements"], .mc-hero [data-testid="stHeaderActionElements"] {{ display: none !important; }}
   .qcard .art {{ background: {CREAM}; border-radius: 14px; padding: 10px; margin-bottom: 12px; }}
   .qcard .art svg {{ width: 100%; height: auto; display: block; }}
   .qcard p {{ margin: 0 0 8px; color: {GREY}; font-size: .92rem; }}
 
-  .info {{ background: #fff; border-radius: 16px; padding: 16px 18px; border-right: 6px solid {YELLOW};
+  .info {{ background: #fff; border-radius: 16px; padding: 16px 18px; border-left: 6px solid {YELLOW};
           }}
-  .info-row {{ display: flex; gap: 1rem; align-items: stretch; direction: rtl; margin-top: .6rem; }}
+  .info-row {{ display: flex; gap: 1rem; align-items: stretch; direction: ltr; margin-top: .6rem; }}
   .info-row .info {{ flex: 1 1 0; min-width: 0; }}
   .info h3 {{ margin: 0 0 6px; font-size: 1.05rem; font-weight: 900; color: {BROWN}; }}
   .info p {{ margin: 0; font-size: .94rem; color: {BROWN}; line-height: 1.6; }}
   .sources {{ margin-top: 18px; background: #fff; border-radius: 16px; padding: 12px 18px;
-             border-right: 6px solid {GREEN}; color: {BROWN}; font-weight: 700; }}
-  .site-foot {{ direction: rtl; margin-top: 28px; padding: 18px 4px 6px; border-top: 1px solid #E6DCCB;
+             border-left: 6px solid {GREEN}; color: {BROWN}; font-weight: 700; }}
+  .site-foot {{ direction: ltr; margin-top: 28px; padding: 18px 4px 6px; border-top: 1px solid #E6DCCB;
                display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
                color: {GREY}; font-size: .85rem; font-family: Heebo, sans-serif; }}
 
   /* home page buttons: the page links, styled as red pills */
-  div[data-testid="stPageLink"] {{ display: flex; justify-content: flex-end; }}
+  div[data-testid="stPageLink"] {{ display: flex; justify-content: flex-start; }}
   div[data-testid="stPageLink"] a {{ background: {GREEN_BTN} !important; color: #fff !important; border-radius: 999px;
      padding: 5px 16px; font-weight: 700; justify-content: center; font-size: .9rem; }}
   div[data-testid="stPageLink"] a p {{ color: #fff !important; }}
@@ -188,28 +192,28 @@ CURRENCY_SVG = """<svg viewBox="0 0 280 170" aria-hidden="true">
 <rect x="8" y="52" width="84" height="14" rx="6" fill="#7A4A26"/>
 <path d="M10 68 L90 68 Q90 80 80 80 L20 80 Q10 80 10 68 Z" fill="#E8A045"/>
 </g>
-<text x="28" y="118" font-size="12" font-weight="800" fill="#DA291C">בחסר</text>
-<text x="252" y="118" text-anchor="end" font-size="12" font-weight="800" fill="#5A2E12">ביתר</text>
+<text x="28" y="118" font-size="12" font-weight="800" fill="#DA291C">Under</text>
+<text x="252" y="118" text-anchor="end" font-size="12" font-weight="800" fill="#5A2E12">Over</text>
 <path d="M40 148 L120 148" stroke="#DA291C" stroke-width="4" stroke-linecap="round"/>
 <path d="M240 148 L160 148" stroke="#5A2E12" stroke-width="4" stroke-linecap="round"/>
-<text x="140" y="166" text-anchor="middle" font-size="12" font-weight="800" fill="#7A7267">מול הדולר האמריקאי</text>
+<text x="140" y="166" text-anchor="middle" font-size="12" font-weight="800" fill="#7A7267">vs. the US dollar</text>
 </svg>"""
 
 
 # ---------------------------------------------------------------- helpers
 WHY = {
-    "t1": "מחיר בדולרים לא מספר את כל הסיפור, כי ביג מאק זול לא בהכרח נגיש למי שמרוויח מעט. "
-          "מדידה בדקות עבודה משווה את כוח הקנייה האמיתי של העובדים בכל מדינה.",
-    "t2": "אם הביג מאק מתייקר מהר יותר מהאינפלציה, הוא נעשה יקר יותר ביחס לשאר המוצרים במדינה. "
-          "הגרף מראה איפה זה קרה, והאם זה קשור לחולשת המטבע, לרמת העושר או לאזור.",
-    "t3": "אם ביג מאק עולה בדולרים יותר ממה שהיה צפוי, המטבע המקומי \"יקר מדי\" מול הדולר, ואם פחות, הוא \"זול מדי\". "
-          "זו דרך פשוטה לבדוק האם שער החליפין משקף את כוח הקנייה בפועל.",
+    "t1": "A price in dollars does not tell the whole story: a cheap Big Mac is not necessarily affordable "
+          "for someone who earns little. Measuring it in minutes of work compares the real buying power of workers in each country.",
+    "t2": "If the Big Mac gets more expensive faster than inflation, it becomes pricier compared with everything else in the country. "
+          "The chart shows where this happened, and whether it is linked to a weak currency, to how rich the country is, or to its region.",
+    "t3": "If a Big Mac costs more in dollars than expected, the local currency is \"too expensive\" against the dollar; "
+          "if it costs less, the currency is \"too cheap\". It is a simple way to check whether exchange rates reflect real buying power.",
 }
 
 
 def hero(title: str, subtitle: str, kicker: str, note: str = "", why: str = "") -> None:
     """Page header. `note` (how to use the chart) opens in a bubble from a red question-mark icon."""
-    tip = (f'<details class="mc-help"><summary aria-label="הסבר">?</summary>'
+    tip = (f'<details class="mc-help"><summary aria-label="How to use this chart">?</summary>'
            f'<div class="mc-bubble">{note}</div></details>') if note else ""
     st.markdown(
         f'<div class="mc-hero"><span class="mc-kicker">{kicker}</span>'
@@ -219,7 +223,7 @@ def hero(title: str, subtitle: str, kicker: str, note: str = "", why: str = "") 
         unsafe_allow_html=True,
     )
     if tip:   # question mark sits right above the visualisation
-        st.markdown(f'<div class="mc-help-row">{tip}</div>', unsafe_allow_html=True)
+        st.markdown(flat(f'<div class="mc-help-row">{tip}</div>'), unsafe_allow_html=True)
 
 
 @st.cache_data(show_spinner="Loading chart…")
@@ -233,34 +237,47 @@ def team_html(script: str, html_rel: str) -> str:
     return path.read_text(encoding="utf-8")
 
 
+# Shown inside the dashboard only: give every team chart the dashboard's background so the page looks uniform.
+# The team's HTML files are not changed; opened on their own they keep their own colours.
+EMBED_STYLE = f"""<style>
+  html, body {{ background: {CREAM} !important; }}
+  main, body > .wrap, body > .page {{ background: transparent !important; }}
+  .stick {{ background: {CREAM} !important; }}
+  body > .wrap {{ background: #fff !important; border-radius: 16px; padding: 14px; box-shadow: 0 2px 10px rgba(90,46,18,.07); }}
+  .panel, .calc, aside, #detail {{ border-color: #EFE6D6 !important; border-radius: 16px !important;
+      box-shadow: 0 2px 10px rgba(90,46,18,.07); }}
+</style>"""
+
+
 def embed(script: str, html_rel: str, height: int) -> None:
-    components.html(team_html(script, html_rel), height=height, scrolling=True)
+    html = team_html(script, html_rel)
+    html = html.replace("</head>", EMBED_STYLE + "</head>", 1) if "</head>" in html else EMBED_STYLE + html
+    components.html(html, height=height, scrolling=True)
 
 
 # ---------------------------------------------------------------- home page
 QUESTIONS = [
     # (number, title, text, art, page key)
-    ("שאלה 1 · זמן", "כמה דקות עבודה עולה ביג מאק אחד?",
-     "השכר הממוצע בכל מדינה, נמדד בזמן שלוקח להרוויח ביג מאק אחד.", CLOCK_SVG, "t1"),
-    ("שאלה 2 · מחיר ואינפלציה", "איך השתנתה עלות הביג מאק לאורך השנים? האם השינוי תואם את האינפלציה, והאם למאפיינים כלכליים (אזוריים ומדיניים) יש השפעה על המחיר?",
-     "הקו האדום הוא מחיר הביג מאק, והקו המקווקו הוא האינפלציה, שנה אחר שנה.", PRICE_SVG, "t3a"),
-    ("שאלה 3 · מטבע", "האם המטבע מוערך ביתר או בחסר מול הדולר?",
-     "אילו מטבעות זולים ואילו יקרים, ביחס לביג מאק.", CURRENCY_SVG, "t4"),
+    ("Question 1 · Time", "How many minutes of work does one Big Mac cost?",
+     "The average wage in each country, measured as the time it takes to earn one Big Mac.", CLOCK_SVG, "t1"),
+    ("Question 2 · Price & inflation", "Did the Big Mac price rise with inflation, and what drives the gap?",
+     "How the Big Mac price moved compared with general prices, country by country.", PRICE_SVG, "t3a"),
+    ("Question 3 · Currency", "Is the currency over- or undervalued against the dollar?",
+     "Which currencies are cheap and which are expensive, measured in Big Macs.", CURRENCY_SVG, "t4"),
 ]
 
-BUTTONS = {"t1": "לפתיחת דקות העבודה", "t3a": "לפתיחת מחיר ואינפלציה", "t4": "לפתיחת שערי המטבע"}
+BUTTONS = {"t1": "Open work minutes", "t3a": "Open price & inflation", "t4": "Open currency valuation"}
 
 INFO_CARDS = [
-    ("למה דווקא ביג מק?",
-     "הביג מק נמכר במדינות רבות בעולם ומיוצר באופן דומה יחסית. מחירו משקף מגוון עלויות מקומיות, "
-     "כגון שכר עבודה, חומרי גלם, שכירות ומיסוי, ולכן הוא מהווה בסיס מעניין להשוואה בין כלכלות."),
-    ("מה כלכלנים לומדים מהמדד?",
-     "המדד מסייע להמחיש את עקרון שוויון כוח הקנייה (PPP) ולזהות פערים אפשריים בין שערי החליפין בפועל "
-     "לבין השערים המשתמעים ממחירי המוצר. הוא אינו מדד כלכלי מושלם, אך מהווה כלי פשוט להמחשת תופעות "
-     "כלכליות מורכבות."),
-    ("הידעת?",
-     "מדד הביג מק התחיל בשנת 1986 כהמחשה קלילה לתיאוריה כלכלית, והפך לאחד המדדים הכלכליים המוכרים "
-     "בעולם. אפילו נולד בעקבותיו מונח בשם Burgernomics – כלכלה באמצעות המבורגרים."),
+    ("Why the Big Mac?",
+     "The Big Mac is sold in many countries and made in a fairly similar way everywhere. Its price reflects "
+     "a range of local costs, such as wages, ingredients, rent and taxes, which makes it an interesting basis for comparing economies."),
+    ("What do economists learn from it?",
+     "The index illustrates purchasing power parity (PPP) and helps spot possible gaps between actual exchange rates "
+     "and the rates implied by the burger's price. It is not a perfect economic measure, but it is a simple way to explain complex economics."),
+    ("Did you know?",
+     "The Big Mac Index started in 1986 as a light-hearted illustration of an economic theory and became one of the "
+     "best-known economic indicators in the world. It even gave rise to the term Burgernomics."),
 ]
 
 
@@ -274,15 +291,15 @@ def home() -> None:
         flat(f"""
         <div class="home">
           <div class="home-hero">
-            <h1>מה המבורגר אחד יכול לספר לנו על הכלכלה העולמית?</h1>
-            <p>בשנת 1986 פרסם המגזין The Economist לראשונה את מדד הביג מק (Big Mac Index), שהפך המבורגר פשוט
-            לכלי להשוואה כלכלית בין מדינות. באמצעות השוואת מחירו של אותו מוצר ברחבי העולם, ניתן לבחון פערים
-            בכוח הקנייה ובהערכת שווי מטבעות. המחקר שלנו מרחיב את המדד המקורי באמצעות שילוב נתוני שכר,
-            אינפלציה ותוצר לנפש.</p>
+            <h1>What can one burger tell us about the world economy?</h1>
+            <p>In 1986 The Economist first published the Big Mac Index, turning a simple burger into a tool for
+            comparing economies. By comparing the price of the same product around the world, we can look at gaps
+            in purchasing power and in how currencies are valued. Our project extends the original index with
+            data on wages, inflation and GDP per capita.</p>
             <div class="stats">
-              <div class="stat"><div class="v">73</div><div class="l">מדינות</div></div>
-              <div class="stat"><div class="v">2000–2026</div><div class="l">שנים</div></div>
-              <div class="stat"><div class="v">3</div><div class="l">שאלות מחקר</div></div>
+              <div class="stat"><div class="v">73</div><div class="l">Countries</div></div>
+              <div class="stat"><div class="v">2000–2026</div><div class="l">Years</div></div>
+              <div class="stat"><div class="v">3</div><div class="l">Research questions</div></div>
             </div>
           </div>
         </div>
@@ -292,7 +309,7 @@ def home() -> None:
 
     pages = {"t1": p_t1, "t3a": p_t3a, "t4": p_t4}
     cols = st.columns(3)
-    for col, (num, title, text, art, key) in zip(cols, reversed(QUESTIONS)):
+    for col, (num, title, text, art, key) in zip(cols, QUESTIONS):
         with col:
             st.markdown(
                 flat(f"""
@@ -311,46 +328,83 @@ def home() -> None:
     st.markdown(flat(f'<div class="info-row">{cards}</div>'), unsafe_allow_html=True)
 
     st.markdown(
-        flat('<div class="home sources"><b>מקורות הנתונים:</b> The Economist · World Bank · OECD · ILO</div>'
-             '<div class="site-foot"><span>מדד הביג מק · פרויקט ויזואליזציית מידע</span>'
-             '<span>מיקה ימין · נעמה נוימן · שני לוי</span></div>'),
+        flat('<div class="home sources"><b>Data sources:</b> The Economist · World Bank · OECD · ILO</div>'
+             '<div class="site-foot"><span>Big Mac Index · Information Visualization project</span>'
+             '<span>Mika Yamin · Naama Noyman · Shani Levi</span></div>'),
         unsafe_allow_html=True,
     )
 
 
 # ---------------------------------------------------------------- content pages
+Q2 = ("How has the cost of a Big Mac changed over the years? Does the change match inflation, "
+      "and do economic characteristics (regional and national) affect the price?")
+
+# "How to use" text shown in the red question-mark bubble above each visualization
+HELP = {
+    "t1": """<b>What you see:</b> each bar is the number of minutes someone earning the average hourly wage
+      has to work to buy one Big Mac. Shorter bar = more affordable.
+      <ul>
+      <li><b>Countries</b> menu: pick countries by region, search, or use Select all / Select region.</li>
+      <li><b>Year slider</b> and <b>▶ Play</b>: move through the years. The slider only offers years in which
+          the selected countries have wage data. The title and the slider stay on top while you scroll.</li>
+      <li>The scale is the same for every year, so bar lengths can be compared between years.</li>
+      <li><b>Burger calculator</b> (below the chart): enter the minutes you worked and a country to see how many
+          Big Macs that buys. By default it uses the chart's year and countries; you can pick another year and
+          other countries with <b>Compare to</b>, and go back with <b>Same as chart</b>.</li>
+      <li>Hover a bar for its exact value. Selected countries without wage data that year are listed under the chart.</li>
+      </ul>""",
+    "t3a": """<b>What you see:</b> each circle is a country, measured from its first year in the data.
+      Right = more general inflation, up = bigger rise in the Big Mac price.
+      Above the dashed line = the Big Mac rose faster than inflation. Circle size = GDP per capita.
+      <ul>
+      <li><b>Colour by</b>: choose what the colour shows: the currency against the US dollar (red = weakened,
+          blue = strengthened) or the region.</li>
+      <li><b>Countries</b> menu: pick countries by region, search, Select all / Select region.</li>
+      <li><b>Year slider</b> and <b>▶ Play</b>: watch the circles move year by year.</li>
+      <li><b>Main group / Show all</b>: focus on where most countries are, or include the extreme ones.</li>
+      <li><b>Chart tools</b> (top right of the chart): the magnifier lets you drag a box to cut out and enlarge
+          any area, the arrows move the view, the house resets it, the camera downloads an image.
+          Hover an icon to see what it does.</li>
+      <li>Hover a circle for the exact numbers.</li>
+      </ul>""",
+    "t4": """<b>What you see:</b> one small chart per country showing how far its currency is over (orange, above 0)
+      or under (blue, below 0) its Big Mac fair value against the US dollar, adjusted for GDP.
+      <ul>
+      <li><b>Countries</b> menu: pick countries by region, search, Select all / Select region.</li>
+      <li><b>Sort by</b>: the order you added them, average valuation, or name.</li>
+      <li><b>Same scale</b>: all charts share the y-axis so heights can be compared.</li>
+      <li><b>World median</b> and <b>Middle 50% band</b>: turn the world reference on or off.</li>
+      <li><b>Click a chart</b> to enlarge it; drag across it to zoom into a period, double-click to reset,
+          <b>← Back</b> to return.</li>
+      <li><b>Side by side</b> tab: open it to compare all selected countries at one date with the date slider.</li>
+      </ul>""",
+}
+
+
 def page_t1() -> None:
-    hero("דקות עבודה לביג מאק אחד",
-         "כמה דקות עבודה עולה ביג מאק אחד, לפי מדינה ושנה?", "מטלה 1",
-         "בחרו מדינות בגרף ולחצו Play כדי לעבור בין השנים.", WHY["t1"])
-    embed("task1_work_minutes.py", "task1_work_minutes.html", 1500)
+    hero("Work minutes per Big Mac",
+         "How many minutes of work does one Big Mac cost, by country and year?", "Task 1",
+         HELP["t1"], WHY["t1"])
+    embed("task1_work_minutes.py", "task1_work_minutes.html", 880)   # scrolls inside, so the title and year slider stay visible
 
 
 def page_t3a() -> None:
-    hero("מחיר מול אינפלציה · תרשים פיזור",
-         "איך השתנתה עלות הביג מאק לאורך השנים? האם השינוי תואם את האינפלציה, והאם למאפיינים כלכליים (אזוריים ומדיניים) יש השפעה על המחיר?", "מטלה 2", why=WHY["t2"])
-    embed("task3_alt_B_select.py", "task3_alt_B_select.html", 980)
-
-
-def page_t3b() -> None:
-    hero("מחיר מול אינפלציה · מפת חום",
-         "איך השתנתה עלות הביג מאק לאורך השנים? האם השינוי תואם את האינפלציה, והאם למאפיינים כלכליים (אזוריים ומדיניים) יש השפעה על המחיר?", "מטלה 2", why=WHY["t2"])
-    embed("task3_alt_heatmap.py", "task3_alt_heatmap.html", 980)
+    hero("Price vs. inflation", Q2, "Task 2", HELP["t3a"], WHY["t2"])
+    embed("task3_alt_B_select.py", "task3_alt_B_select.html", 1040)
 
 
 def page_t4() -> None:
-    hero("הערכת המטבע לאורך זמן",
-         "האם המטבע המקומי מוערך ביתר או בחסר מול הדולר האמריקאי, לפי מדד הביג מאק?", "מטלה 3",
-         "לכל מדינה ציר זמן וסקאלה משלה.", WHY["t3"])
-    embed("task4_currency_valuation_updated.py", "task4_currency_valuation_over_time.html", 1400)
+    hero("Currency valuation over time",
+         "Is the local currency over- or undervalued against the US dollar, according to the Big Mac Index?", "Task 3",
+         HELP["t4"], WHY["t3"])
+    embed("task4_currency_valuation_compare.py", "task4_currency_valuation_compare.html", 1600)
 
 
 # ---------------------------------------------------------------- navigation
-home_p = st.Page(home, title="דף הבית", icon=":material/home:", default=True)
-p_t1 = st.Page(page_t1, title="דקות עבודה", icon=":material/timer:")
-p_t3a = st.Page(page_t3a, title="מחיר ואינפלציה · פיזור", icon=":material/compare_arrows:")
-p_t3b = st.Page(page_t3b, title="מחיר ואינפלציה · מפת חום", icon=":material/bar_chart:")
-p_t4 = st.Page(page_t4, title="הערכת המטבע", icon=":material/currency_exchange:")
+home_p = st.Page(home, title="Home", icon=":material/home:", default=True)
+p_t1 = st.Page(page_t1, title="Work minutes", icon=":material/timer:")
+p_t3a = st.Page(page_t3a, title="Price & inflation", icon=":material/compare_arrows:")
+p_t4 = st.Page(page_t4, title="Currency valuation", icon=":material/currency_exchange:")
 
 st.markdown(CSS, unsafe_allow_html=True)
-st.navigation([home_p, p_t1, p_t3a, p_t3b, p_t4]).run()
+st.navigation([home_p, p_t1, p_t3a, p_t4]).run()
