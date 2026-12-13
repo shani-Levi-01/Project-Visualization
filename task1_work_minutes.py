@@ -95,11 +95,25 @@ button:hover{background:#edf2f7}
 #yearLabel{font-weight:bold;font-size:16px;min-width:44px}
 .note{font-size:12px;color:#657384;margin:6px 0 0}
 #count{font-size:12px;color:#657384;margin-top:6px}
-.calc{margin-top:15px}
-.burgerBtn{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:bold;color:#1B5E20;padding:8px 14px;border:2px solid #66BB6A;border-radius:10px}
-.burgerBtn img{width:42px;height:37px}
-#calcBody{margin-top:14px}
-#calcBody[hidden]{display:none}
+.burgerBtn{display:flex;align-items:center;gap:8px;font-weight:bold;color:#1B5E20;padding:4px 12px;border:2px solid #66BB6A;border-radius:10px;margin-left:auto}
+.burgerBtn img{width:30px;height:26px}
+/* calculator opens in its own window on top of the page, so nothing gets cut off */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(36,52,72,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px}
+.modal[hidden]{display:none}
+.modal-box{background:#fff;border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.25);width:min(860px,100%);max-height:calc(100vh - 48px);overflow:auto;padding:16px 20px 18px}
+.modal-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.modal-head img{width:40px;height:35px}
+.modal-head h2{margin:0;font-size:20px;color:#1B5E20;flex:1}
+.close{font-size:20px;line-height:1;padding:4px 10px}
+/* red question mark with a help bubble */
+.help{position:relative}
+.help summary{list-style:none;cursor:pointer;width:30px;height:30px;border-radius:50%;background:#DA291C;color:#fff;font-weight:900;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(218,41,28,.35);user-select:none}
+.help summary::-webkit-details-marker{display:none}
+.help[open] summary{background:#B81F15}
+.help .bubble{position:absolute;right:0;top:40px;width:340px;background:#fff;border:1px solid #e6dccb;border-radius:12px;padding:10px 14px;
+  box-shadow:0 8px 24px rgba(0,0,0,.16);font-size:13px;line-height:1.5;z-index:5;color:#243448}
+.help .bubble ul{margin:6px 0 0;padding-left:18px}.help .bubble li{margin:3px 0}.help .bubble b{color:#1B5E20}
 .row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:15px}
 .row input,.row select{font:inherit;padding:6px 8px;border:1px solid #cbd4df;border-radius:5px}
 .row input{width:100px}
@@ -124,6 +138,7 @@ __PICKER_CSS__
   <span>Year</span><input id="year" type="range" min="0" step="1" aria-label="Year">
   <span id="yearLabel"></span>
   <span id="yearHint"></span>
+  <button id="calcToggle" class="burgerBtn" type="button"><img alt="" src="__BURGER__">How many Big Macs?</button>
  </div>
 </div>
 <div>
@@ -135,9 +150,20 @@ __PICKER_CSS__
   Wage data: OECD / ILO.</p>
  </section>
 </div>
-<section class="calc">
- <button id="calcToggle" class="burgerBtn"><img alt="" src="__BURGER__">How many Big Macs can my work buy?</button>
- <div id="calcBody" hidden>
+<div class="modal" id="calcModal" hidden>
+ <div class="modal-box" role="dialog" aria-label="How many Big Macs can my work buy?">
+  <div class="modal-head"><img alt="" src="__BURGER__"><h2>How many Big Macs can my work buy?</h2>
+   <details class="help"><summary aria-label="How to use the calculator">?</summary><div class="bubble">
+    <b>What it does:</b> turns minutes of work into Big Macs, using the average hourly wage of the country and year you choose.
+    <ul>
+     <li>Type the <b>minutes</b> you worked (the arrows move in steps of 10, you can also type any number).</li>
+     <li>Pick the <b>country</b> and the <b>year</b>. "Same as chart" uses the year shown on the chart.</li>
+     <li><b>Compare to</b>: see how many Big Macs the same minutes buy in other countries. It follows the chart's
+         countries until you change it; <b>Same as chart</b> brings it back.</li>
+     <li>Results are always rounded <b>down</b> to whole Big Macs.</li>
+    </ul></div></details>
+   <button class="close" id="calcClose" type="button" aria-label="Close">×</button></div>
+ <div id="calcBody">
   <div class="row">
    <label>I worked <input id="mins" type="number" min="10" step="10" value="200"> minutes</label>
    <label>in <select id="calcCountry"></select></label>
@@ -155,7 +181,8 @@ __PICKER_CSS__
   <p class="note">Based on the average hourly wage in each country and year. By default the year and the comparison countries follow
   the chart above; choose another year or other countries to compare freely, and press "Same as chart" to follow the chart again.</p>
  </div>
-</section>
+ </div>
+</div>
 </main>
 <script>
 const DATA=__DATA__, YEARS=__YEARS__, COUNTRIES=__COUNTRIES__, COUNTRY_LIST=__COUNTRY_LIST__, DEFAULTS=__DEFAULTS__, BURGER="__BURGER__";
@@ -227,7 +254,11 @@ const cmpPicker=countryPicker({mount:document.getElementById('cmpPicker'),countr
   defaults:DEFAULTS,label:'Compare to',onChange:()=>{cmpSynced=false;updateCalc()}});
 document.getElementById('cmpSync').onclick=()=>{cmpSynced=true;updateCalc()};
 ysel.innerHTML='<option value="">Same as chart</option>'+YEARS.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
-document.getElementById('calcToggle').onclick=()=>{calcBody.hidden=!calcBody.hidden; updateCalc()};
+const modal=document.getElementById('calcModal');
+document.getElementById('calcToggle').onclick=()=>{modal.hidden=false; updateCalc()};
+document.getElementById('calcClose').onclick=()=>{modal.hidden=true};
+modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});            // click outside closes
+document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.hidden=true});
 minsIn.oninput=updateCalc; sel.onchange=updateCalc; ysel.onchange=updateCalc;
 const MAX_ICONS=30;
 function burgerImg(){const i=document.createElement('img'); i.src=BURGER; i.alt=''; return i}
@@ -241,7 +272,7 @@ function fillCountries(y){                 // all countries with data that year,
   sel.value=have.includes(prev)?prev:(firstSel||have[0]||'');
 }
 function updateCalc(){
-  if(calcBody.hidden)return;
+  if(modal.hidden)return;
   if(cmpSynced){compare.clear();selected.forEach(c=>compare.add(c));cmpPicker.label();
     for(const cb of document.querySelectorAll('#cmpPicker input[type=checkbox]'))cb.checked=compare.has(cb.dataset.country)}
   document.getElementById('cmpSync').disabled=cmpSynced;
