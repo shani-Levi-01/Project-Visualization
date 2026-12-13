@@ -8,7 +8,7 @@ import pandas as pd
 from plotly.offline import get_plotlyjs
 
 HERE = Path(__file__).resolve().parent
-SOURCE = HERE / 'data' / 'processed' / 'bigmac_clean.csv'
+SOURCE = HERE / 'bigmac_clean.csv'
 OUTPUT = HERE / 'task4_currency_valuation_diverging_area.html'
 
 # Load and prepare
@@ -57,12 +57,12 @@ aside{position:sticky;top:12px}
 .note{font-size:11px;color:#657384;line-height:1.5;margin:9px 0 0}
 #count{font-size:12px;color:#657384}
 @media(max-width:650px){aside{position:static}.layout{grid-template-columns:1fr} #countries{max-height:145px}}
-</style><script>__PLOTLY__</script></head><body><main><h1>Currency valuation over time</h1><p>GDP-adjusted Big Mac Index | Percentage above or below the implied fair value against the US dollar</p><div class="layout"><aside><strong>Select countries</strong><input id="search" type="search" placeholder="Search countries" aria-label="Search countries"><div><button id="clear">Clear all</button><button id="reset">Reset</button></div><div id="countries"></div><p id="count"></p><hr><label><input type="checkbox" id="fixed"> Use full dataset scale</label><label><input type="checkbox" id="individual" checked> Fit Y-axis to each country</label><p class="note">Individual scales reveal small changes. Turn off to compare selected countries on a common scale.</p><label><input type="checkbox" id="history"> Show full history</label><label><input type="checkbox" id="markers"> Show observation circles</label><p class="note">Each country has its own time axis. By default, show the latest measurement period after any gap longer than three years. Enable full history to include earlier observations.</p></aside><section class="panel"><div class="legend"><span><i class="swatch" style="background:#d38a67"></i>Overvalued (+)</span><span><i class="swatch" style="background:#79afd3"></i>Undervalued (−)</span><span>— Zero = parity</span></div><div id="chart"></div><p class="note">Source: bigmac_clean.csv · USD_adjusted × 100. Each panel has its own date range. Countries with fewer than two valid observations are excluded. Individual Y-axis scales are enabled by default; disable them for magnitude comparisons. Earlier observations before a gap longer than three years are hidden by default; enable full history to restore them. Lines interpolate between observations; they are not additional measurements.</p></section></div></main>
+</style><script>__PLOTLY__</script></head><body><main><h1>Currency valuation over time</h1><p>GDP-adjusted Big Mac Index | Percentage above or below the implied fair value against the US dollar</p><div class="layout"><aside><strong>Select countries</strong><input id="search" type="search" placeholder="Search countries" aria-label="Search countries"><div><button id="clear">Clear all</button><button id="reset">Reset</button></div><div id="countries"></div><p id="count"></p></aside><section class="panel"><div class="legend"><span><i class="swatch" style="background:#d38a67"></i>Overvalued (+)</span><span><i class="swatch" style="background:#79afd3"></i>Undervalued (−)</span><span>— Zero = parity</span></div><div id="chart"></div><p class="note">Source: bigmac_clean.csv · USD_adjusted × 100. Each panel has its own date range. Countries with fewer than two valid observations are excluded. Each panel uses an individual Y-axis scale; compare numeric labels, not apparent heights. Earlier observations before the latest gap longer than three years are omitted when at least two later observations exist. Lines interpolate between observations; they are not additional measurements.</p></section></div></main>
 <script>
 const fullData=__DATA__;
 let data=fullData;
 function choosePeriods(){
- const full=document.getElementById('history').checked;
+ const full=false;
  data=Object.fromEntries(Object.entries(fullData).map(([n,d])=>{let start=0;if(!full){for(let i=1;i<d.dates.length;i++){if(Date.parse(d.dates[i])-Date.parse(d.dates[i-1])>3*365.25*86400000)start=i;}}if(d.dates.length-start<2)start=0;return [n,{dates:d.dates.slice(start),values:d.values.slice(start)}]}));
 }
 const globalBound=__BOUND__;
@@ -83,17 +83,10 @@ for(const n of names){
 function sync(){for(const cb of list.querySelectorAll('input'))cb.checked=selected.has(cb.dataset.country);draw()}
 document.getElementById('search').oninput=e=>{for(const l of list.children)l.hidden=!l.textContent.toLowerCase().includes(e.target.value.toLowerCase())};
 document.getElementById('clear').onclick=()=>{selected.clear();sync()};
-document.getElementById('reset').onclick=()=>{selected.clear();defaults.forEach(n=>selected.add(n));document.getElementById('fixed').checked=false;document.getElementById('individual').checked=true;document.getElementById('markers').checked=false;document.getElementById('history').checked=false;refreshPeriods();sync()};
-document.getElementById('fixed').onchange=()=>{if(document.getElementById('fixed').checked)document.getElementById('individual').checked=false;draw()};document.getElementById('individual').onchange=()=>{if(document.getElementById('individual').checked)document.getElementById('fixed').checked=false;draw()};document.getElementById('markers').onchange=draw;
+document.getElementById('reset').onclick=()=>{selected.clear();defaults.forEach(n=>selected.add(n));sync()};
 
 const panels=new Map();
-function refreshPeriods(){choosePeriods();for(const entry of panels.values()){Plotly.purge(entry.el);entry.el.remove()}panels.clear();draw()}
-document.getElementById('history').onchange=refreshPeriods;
-function localBound(chosen){
-  const vals=chosen.flatMap(n=>data[n].values);
-  const mx=Math.max(0,...vals.map(v=>Math.abs(v)));
-  return Math.max(25,Math.ceil(mx/25)*25);
-}
+
 function splitZeroCrossings(xVals,yVals){
   let x=[], y=[];
   for(let i=0;i<yVals.length;i++){
@@ -124,8 +117,7 @@ function draw(){
   const chosen=[...selected];
   document.getElementById('count').textContent=chosen.length+' selected / '+names.length+' available';
   const chart=document.getElementById('chart');
-  const sharedBound=document.getElementById('fixed').checked?globalBound:localBound(chosen);
-  const mode=document.getElementById('markers').checked?'lines+markers':'lines';
+  const mode='lines';
 
   for(const [n,entry] of panels){
     if(!selected.has(n)){
@@ -143,7 +135,7 @@ function draw(){
   for(const n of chosen){
     const xVals=data[n].dates;
     const yVals=data[n].values;
-    const bound=document.getElementById('individual').checked?Math.max(5,Math.ceil(Math.max(...yVals.map(Math.abs))*1.12/5)*5):sharedBound;
+    const bound=Math.max(5,Math.ceil(Math.max(...yVals.map(Math.abs))*1.12/5)*5);
     const range=paddedRange(xVals);
     let entry=panels.get(n);
     if(entry){
