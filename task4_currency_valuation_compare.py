@@ -69,12 +69,19 @@ input[type=checkbox]{accent-color:#2E7D32}
 .panel{background:white;border:1px solid #dce2e8;border-radius:9px;margin-bottom:10px;min-width:0}
 /* collapsible side-by-side tab */
 details.panel{padding:0}
-details.panel>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:bold;font-size:19px;display:flex;align-items:center;gap:8px}
+/* the closed tab looks like a green call-to-action bar, so it is clear there is more to open */
+details.panel{border:1.5px solid #81C784 !important;background:#F1F8F1;border-radius:12px}
+details.panel[open]{background:#fff}
+details.panel>summary{list-style:none;cursor:pointer;padding:12px 16px;font-weight:bold;font-size:19px;display:flex;align-items:center;gap:10px;border-radius:12px}
+details.panel>summary:hover{background:#E3F2E4}
+details.panel>summary .sub{font-weight:normal;font-size:15px;color:#4f6b52}
+details.panel>summary .open-btn{margin-left:auto;background:#2E7D32;color:#fff;border-radius:999px;padding:6px 16px;font-size:15px;white-space:nowrap}
+details.panel>summary .open-btn::after{content:"Open ▾"}
+details.panel[open]>summary .open-btn{background:#fff;color:#2E7D32;border:1.5px solid #2E7D32}
+details.panel[open]>summary .open-btn::after{content:"Close ▴"}
 details.panel>summary::-webkit-details-marker{display:none}
-details.panel>summary::before{content:"▸";transition:transform .15s;display:inline-block}
-details.panel[open]>summary::before{transform:rotate(90deg)}
-details.panel>summary .hint{font-weight:normal;font-size:15px;color:#7b8794}
-details.panel[open]>summary .hint{display:none}
+details.panel>summary::before{content:"📊";font-size:20px}
+details.panel[open]>summary .sub{display:none}
 .snap-body{padding:0 14px 12px}
 .slider{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .slider input{flex:0 1 320px;accent-color:#2E7D32}
@@ -114,7 +121,7 @@ details.panel[open]>summary .hint{display:none}
 </div>
 
 <details class="panel" id="snap">
- <summary>Side by side at <span id="dateTitle"></span> <span class="hint">· click to open</span></summary>
+ <summary>Compare side by side at <span id="dateTitle"></span> <span class="sub">· all selected countries on one date</span><span class="open-btn" aria-hidden="true"></span></summary>
  <div class="snap-body">
   <div class="slider"><span>Date</span><input id="date" type="range" min="0" step="1" aria-label="Date"><span id="dateLabel"></span></div>
   <div id="snapshot"></div>
