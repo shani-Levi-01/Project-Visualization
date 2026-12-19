@@ -82,13 +82,13 @@ button{background:#fff;border:1px solid #cbd4df;border-radius:5px;padding:5px 9p
 button:hover{background:#edf2f7}
 input[type=checkbox]{accent-color:#2E7D32}
 .stick{position:sticky;top:0;z-index:40;background:#fff;padding-top:4px}
-#yearHint{font-size:12px;color:#657384}
+#yearHint{font-size:15px;color:#657384}
 #chart{width:100%;min-width:0}
-.scale{font-size:13px;color:#596779;display:flex;align-items:center;gap:5px}
+.scale{font-size:16px;color:#596779;display:flex;align-items:center;gap:5px}
 .vz-controls input[type=range]{flex:1;min-width:140px;accent-color:#2E7D32}
-#yearLabel{font-weight:bold;font-size:16px;min-width:44px}
-.note{font-size:12px;color:#657384;margin:6px 0 0}
-#count{font-size:12px;color:#657384;margin-top:6px}
+#yearLabel{font-weight:bold;font-size:20px;min-width:44px}
+.note{font-size:15px;color:#657384;margin:6px 0 0}
+#count{font-size:15px;color:#657384;margin-top:6px}
 .burgerBtn{display:flex;align-items:center;gap:8px;font-weight:bold;color:#1B5E20;padding:4px 12px;border:2px solid #66BB6A;border-radius:10px;margin-left:auto}
 .burgerBtn img{width:30px;height:26px}
 /* calculator opens in its own window on top of the page, so nothing gets cut off */
@@ -97,14 +97,14 @@ input[type=checkbox]{accent-color:#2E7D32}
 .modal-box{background:#fff;border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.25);width:min(860px,100%);max-height:calc(100vh - 48px);overflow:auto;padding:16px 20px 18px}
 .modal-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .modal-head img{width:40px;height:35px}
-.modal-head h2{margin:0;font-size:20px;color:#1B5E20;flex:1}
-.close{font-size:20px;line-height:1;padding:4px 10px}
-.row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:15px}
+.modal-head h2{margin:0;font-size:25px;color:#1B5E20;flex:1}
+.close{font-size:25px;line-height:1;padding:4px 10px}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:19px}
 .row input,.row select{font:inherit;padding:6px 8px;border:1px solid #cbd4df;border-radius:5px}
 .row input{width:100px}
-#err{color:#c62828;font-size:13px;min-height:16px;margin-top:4px}
-#calcResult{font-size:18px;margin:12px 0 8px}
-#calcResult b{font-size:26px;color:#1B5E20}
+#err{color:#c62828;font-size:16px;min-height:16px;margin-top:4px}
+#calcResult{font-size:22px;margin:12px 0 8px}
+#calcResult b{font-size:30px;color:#1B5E20}
 #burgerRow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:40px}
 #burgerRow img{width:44px;height:38px}
 .part{display:inline-block;width:44px;height:38px;overflow:hidden}
@@ -216,7 +216,7 @@ document.getElementById('dl').onclick=()=>{
 };
 function draw(){
   const chart=document.getElementById('chart');
-  if(!avail.length){Plotly.purge(chart); chart.innerHTML='<p class="note" style="font-size:14px">Choose countries from the Countries menu to see the chart.</p>';
+  if(!avail.length){Plotly.purge(chart); chart.innerHTML='<p class="note" style="font-size:18px">Choose countries from the Countries menu to see the chart.</p>';
     document.getElementById('yearLabel').textContent=''; setMissing([],null);
     document.getElementById('title').textContent='Work Time to Afford One Big Mac'; updateCalc(); return}
   const y=year(); document.getElementById('yearLabel').textContent=y;
@@ -230,14 +230,14 @@ function draw(){
     customdata:rows.map(r=>r.c),hovertemplate:'<b>%{customdata}</b><br>%{x:.1f} minutes of work<extra></extra>'};
   const layout={
     height:Math.max(260,90+46*rows.length),margin:{l:20,r:20,t:10,b:55},
-    paper_bgcolor:'white',plot_bgcolor:'white',font:{family:'Arial',color:'#243448'},showlegend:false,
+    paper_bgcolor:'white',plot_bgcolor:'white',font:{family:'Arial',size:15,color:'#243448'},showlegend:false,
     xaxis:{range:[0,X],title:{text:'Work minutes required for one Big Mac'},gridcolor:'#eef1f4',zeroline:false,fixedrange:true},
     yaxis:{tickvals:idx,ticktext:rows.map(r=>'<b>'+r.c+'</b>'),range:[Math.max(rows.length,4)-0.5,-0.5],   // keep bars thin when only a few countries have data
-           fixedrange:true,tickfont:{size:13},
+           fixedrange:true,tickfont:{size:16},
            ticks:'outside',ticklen:12,tickcolor:'rgba(0,0,0,0)',automargin:true},
     images:rows.map((r,i)=>({source:BURGER,xref:'x',yref:'y',x:r.v+X*0.004,y:i,sizex:X*0.05,sizey:0.85,
       xanchor:'left',yanchor:'middle',sizing:'contain',layer:'above'})),
-    annotations:rows.map((r,i)=>({x:r.v+X*0.062,y:i,xanchor:'left',text:Math.round(r.v)+' min',showarrow:false,font:{color:'#7a7a7a',size:13}}))
+    annotations:rows.map((r,i)=>({x:r.v+X*0.062,y:i,xanchor:'left',text:Math.round(r.v)+' min',showarrow:false,font:{color:'#7a7a7a',size:16}}))
   };
   Plotly.react(chart,[trace],layout,{displaylogo:false,responsive:true});
   if(vzCurrent()==='table')drawTable();

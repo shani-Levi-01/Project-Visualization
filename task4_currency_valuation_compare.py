@@ -64,27 +64,27 @@ __PICKER_CSS__
 button{background:white;border:1px solid #cbd4df;border-radius:5px;padding:5px 9px;cursor:pointer;font:inherit;color:inherit}
 button:hover{background:#edf2f7}
 input[type=checkbox]{accent-color:#2E7D32}
-.vz-controls label{display:flex;align-items:center;gap:5px;font-size:13px;color:#465567;cursor:pointer;white-space:nowrap}
+.vz-controls label{display:flex;align-items:center;gap:5px;font-size:16px;color:#465567;cursor:pointer;white-space:nowrap}
 .vz-controls select{padding:5px 6px;border:1px solid #cbd4df;border-radius:5px;font:inherit;background:white}
 .panel{background:white;border:1px solid #dce2e8;border-radius:9px;margin-bottom:10px;min-width:0}
 /* collapsible side-by-side tab */
 details.panel{padding:0}
-details.panel>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:bold;font-size:15px;display:flex;align-items:center;gap:8px}
+details.panel>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:bold;font-size:19px;display:flex;align-items:center;gap:8px}
 details.panel>summary::-webkit-details-marker{display:none}
 details.panel>summary::before{content:"▸";transition:transform .15s;display:inline-block}
 details.panel[open]>summary::before{transform:rotate(90deg)}
-details.panel>summary .hint{font-weight:normal;font-size:12px;color:#7b8794}
+details.panel>summary .hint{font-weight:normal;font-size:15px;color:#7b8794}
 details.panel[open]>summary .hint{display:none}
 .snap-body{padding:0 14px 12px}
 .slider{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .slider input{flex:0 1 320px;accent-color:#2E7D32}
 #dateLabel{font-weight:bold;min-width:70px}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin:2px 0 8px;color:#465567}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;margin:2px 0 8px;color:#465567}
 .sw{display:inline-block;width:13px;height:11px;margin-right:5px;vertical-align:middle;border-radius:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px}
 .card{position:relative;min-width:0;border-radius:7px;cursor:zoom-in;transition:box-shadow .15s}
 .card:hover{box-shadow:0 0 0 1px #cbd4df,0 4px 12px rgba(36,52,72,.08)}
-.card .expand{position:absolute;right:6px;top:4px;z-index:3;font-size:12px;padding:2px 7px;opacity:0;transition:opacity .15s}
+.card .expand{position:absolute;right:6px;top:4px;z-index:3;font-size:15px;padding:2px 7px;opacity:0;transition:opacity .15s}
 .card:hover .expand{opacity:1}
 .country-chart{height:210px;min-width:0}
 .grid.focus{grid-template-columns:1fr}
@@ -176,13 +176,13 @@ function drawSnapshot(){
  const h=Math.max(170,66+rows.length*26);
  Plotly.react('snapshot',[{type:'bar',orientation:'h',y:rows.map(o=>o.n),x,marker:{color:x.map(v=>v>=0?POS:NEG)},
    text:x.map(pct),textposition:'outside',cliponaxis:false,hovertemplate:'<b>%{y}</b><br>%{x:+.1f}%<extra></extra>'}],
-  {height:h,margin:{l:110,r:40,t:26,b:30},paper_bgcolor:'white',plot_bgcolor:'white',font:{family:'Arial',size:12,color:'#243448'},showlegend:false,bargap:.35,
+  {height:h,margin:{l:110,r:40,t:26,b:30},paper_bgcolor:'white',plot_bgcolor:'white',font:{family:'Arial',size:15,color:'#243448'},showlegend:false,bargap:.35,
    xaxis:{range:[-bound,bound],ticksuffix:'%',zeroline:true,zerolinecolor:'#596779',zerolinewidth:1.3,gridcolor:'#edf0f3',fixedrange:true},
    yaxis:{fixedrange:true,automargin:true},
    shapes:$('showMed').checked?[{type:'line',x0:med,x1:med,yref:'paper',y0:0,y1:1,line:{color:'#243448',width:1.5,dash:'dash'}}]:[],
-   annotations:($('showMed').checked?[{x:med,y:1,yref:'paper',yanchor:'bottom',text:'World median '+pct(med),showarrow:false,font:{size:11,color:'#465567'}}]:[]).concat(
+   annotations:($('showMed').checked?[{x:med,y:1,yref:'paper',yanchor:'bottom',text:'World median '+pct(med),showarrow:false,font:{size:14,color:'#465567'}}]:[]).concat(
      missing.length?[{x:0,y:0,xref:'paper',yref:'paper',xanchor:'left',yanchor:'top',yshift:-18,showarrow:false,
-       text:'No data at this date: '+missing.join(', '),font:{size:11,color:'#8a96a3'}}]:[])
+       text:'No data at this date: '+missing.join(', '),font:{size:14,color:'#8a96a3'}}]:[])
   },{displaylogo:false,responsive:true});
 }
 
@@ -229,7 +229,7 @@ function drawPanels(){
   const xz=[],yz=[];for(let i=0;i<xg.length;i++){if(yg[i]===null){xz.push(xg[i],xg[i+1]);yz.push(0,0)}else{xz.push(xg[i]);yz.push(yg[i])}}
   const [xf,yf]=splitZero(xz,yz);
   const gaps=[];for(let i=1;i<s.dates.length;i++)if(Date.parse(s.dates[i])-Date.parse(s.dates[i-1])>3*365.25*86400000)gaps.push([s.dates[i-1],s.dates[i]]);
-  el._gaps=gaps.map(g=>({type:'rect',x0:g[0],x1:g[1],yref:'paper',y0:0,y1:1,fillcolor:'rgba(150,160,172,0.16)',line:{width:0},layer:'below',label:{text:'no data',textposition:'top center',font:{size:10,color:'#8a96a5'}}}));
+  el._gaps=gaps.map(g=>({type:'rect',x0:g[0],x1:g[1],yref:'paper',y0:0,y1:1,fillcolor:'rgba(150,160,172,0.16)',line:{width:0},layer:'below',label:{text:'no data',textposition:'top center',font:{size:13,color:'#8a96a5'}}}));
   const tr=[];
   // the middle-50% band is purple with dotted edges, so it is never mistaken for a grey "no data" period
   if(band)tr.push({x:world.dates,y:world.q75,type:'scatter',mode:'lines',line:{width:1.2,color:'rgba(106,76,170,0.75)',dash:'dot'},hoverinfo:'skip'},
@@ -243,9 +243,9 @@ function drawPanels(){
    const txt='<b>'+n+'</b><br>Missing value: no measurement<br>between '+fmt(g[0])+' and '+fmt(g[1])+(GAP_NOTE[n]?'<br><i>'+GAP_NOTE[n]+'</i>':'')+'<extra></extra>';
    tr.push({x:xs,y:xs.map(()=>0),type:'scatter',mode:'markers',marker:{size:14,opacity:0},hovertemplate:txt,showlegend:false});
   }
-  const title=n+' <span style="font-size:11px;color:#8a96a3">· '+s.region+' · avg '+pct(mean[n])+'</span>';
-  Plotly.newPlot(el,tr,{height:big?480:210,margin:big?{l:60,r:20,t:40,b:40}:{l:48,r:10,t:28,b:28},title:{text:title,x:0.03,font:{size:big?17:13}},
-   paper_bgcolor:'white',plot_bgcolor:'white',showlegend:false,hovermode:'x unified',font:{family:'Arial',size:11,color:'#243448'},
+  const title=n+' <span style="font-size:14px;color:#8a96a3">· '+s.region+' · avg '+pct(mean[n])+'</span>';
+  Plotly.newPlot(el,tr,{height:big?480:210,margin:big?{l:60,r:20,t:40,b:40}:{l:48,r:10,t:28,b:28},title:{text:title,x:0.03,font:{size:big?20:16}},
+   paper_bgcolor:'white',plot_bgcolor:'white',showlegend:false,hovermode:'x unified',font:{family:'Arial',size:14,color:'#243448'},
    xaxis:{type:'date',range:xRange,tickformat:'%Y',dtick:big?'M24':'M60',gridcolor:'#edf0f3',fixedrange:!big},
    yaxis:{range:[-bound,bound],ticksuffix:'%',nticks:big?9:5,gridcolor:'#e9edf1',zeroline:true,zerolinecolor:'#596779',zerolinewidth:1.2,fixedrange:true},
    shapes:(el._gaps||[]).concat(markerShapes())},{displaylogo:false,responsive:true});

@@ -104,14 +104,14 @@ HTML = r"""<!DOCTYPE html>
 <style>
 __VIZ_CSS__
  .vz-controls label{display:flex;align-items:center;gap:6px;color:#465567}
- button{font:inherit;font-size:13px;padding:5px 10px;border:1px solid #cbd4df;border-radius:6px;background:#fff;cursor:pointer;color:inherit}
+ button{font:inherit;font-size:16px;padding:5px 10px;border:1px solid #cbd4df;border-radius:6px;background:#fff;cursor:pointer;color:inherit}
  button:hover{background:#edf2f7}
  button.on{background:#1B5E20;color:#fff;border-color:#1B5E20}
  select{font:inherit;padding:5px 6px;border:1px solid #cbd4df;border-radius:6px;background:#fff}
  input[type=range]{flex:1 1 140px;min-width:110px;accent-color:#2E7D32}
- #yearLbl{font-weight:bold;font-size:16px;min-width:44px}
+ #yearLbl{font-weight:bold;font-size:20px;min-width:44px}
  #chart{width:100%;height:640px}
- .count{color:#657384;font-size:12px}
+ .count{color:#657384;font-size:15px}
 __PICKER_CSS__
 </style></head><body><main>
 <article class="vz-card">
@@ -184,7 +184,7 @@ function relabelTools(){
 
 function circles(arr, hov, labels, extra){
   return Object.assign({x:arr.map(p=>p.x), y:arr.map(p=>p.y), mode:labels?'markers+text':'markers',
-    text:labels?arr.map(p=>META[p.iso].name):[], textposition:'top center', textfont:{size:11,color:'#333'},
+    text:labels?arr.map(p=>META[p.iso].name):[], textposition:'top center', textfont:{size:14,color:'#333'},
     hoverinfo:'text', hovertext:arr.map(hov)}, extra);
 }
 
@@ -206,7 +206,7 @@ function draw(){
     traces.push(circles(w, hov, labels, {showlegend:false,
       marker:{size:size(w), color:w.map(p=>Math.max(-CLIP,Math.min(CLIP,p.cur))), cmin:-CLIP, cmax:CLIP, colorscale:SCALE,
         opacity:0.9, line:{width:1,color:'#555'},
-        colorbar:{title:{text:`Local currency<br>vs. US dollar<br><span style="font-size:11px">(${CURTXT})</span>`,side:'top'},
+        colorbar:{title:{text:`Local currency<br>vs. US dollar<br><span style="font-size:14px">(${CURTXT})</span>`,side:'top'},
           len:0.45, y:0.76, x:0.8, tickvals:[-CLIP,-CLIP/2,0,CLIP/2,CLIP],
           ticktext:[`≤−${CLIP}% weakened`,`−${CLIP/2}%`,'0',`+${CLIP/2}%`,`≥+${CLIP}% strengthened`]}}}));
     traces.push(circles(nw, hov, labels, {name:'No currency data',
@@ -222,7 +222,7 @@ function draw(){
      marker:{size:ref.map(diam), color:'#e6e6e6', line:{width:1,color:'#555'}}});
   const legendY = colorBy==='currency' ? 0.42 : 0.95;
   const layout = {
-    margin:{t:20,r:10,b:60,l:70}, plot_bgcolor:'#fcfcfc', paper_bgcolor:'#fff', hovermode:'closest', font:{size:12},
+    margin:{t:20,r:10,b:60,l:70}, plot_bgcolor:'#fcfcfc', paper_bgcolor:'#fff', hovermode:'closest', font:{size:15},
     uirevision: (zoomAll?'all':'main'),                             // keep the user's zoom while playing through the years
     showlegend:true, legend:{x:0.8,y:legendY,yanchor:'top',itemclick:false,itemdoubleclick:false,itemsizing:colorBy==='region'?'constant':'trace'},
     xaxis:{domain:[0,0.74], type:'log', range:r, gridcolor:'#eee', zeroline:false,
@@ -233,9 +233,9 @@ function draw(){
     yaxis2:{domain:[0.02,0.24], range:[-0.6,2.6], visible:false, fixedrange:true},
     annotations:[
       {xref:'paper',yref:'paper',x:0.01,y:0.99,xanchor:'left',showarrow:false,
-       text:'↖ Big Mac rose faster than inflation',font:{color:'#666',size:12}},
+       text:'↖ Big Mac rose faster than inflation',font:{color:'#666',size:15}},
       {xref:'paper',yref:'paper',x:0.73,y:0.01,xanchor:'right',showarrow:false,
-       text:'Big Mac rose slower than inflation ↘',font:{color:'#666',size:12}},
+       text:'Big Mac rose slower than inflation ↘',font:{color:'#666',size:15}},
       {xref:'paper',yref:'paper',x:0.83,y:0.27,xanchor:'left',showarrow:false,align:'left',
        text:'<b>Circle size</b><br>GDP per capita'}]
   };

@@ -51,13 +51,14 @@ CSS = f"""
   header[data-testid="stHeader"] {{ background: {GREEN}; border-bottom: 3px solid {YELLOW}; }}
   header[data-testid="stHeader"] * {{ color: #fff !important; }}
   header[data-testid="stHeader"]::before {{ content: "Big Mac Index"; position: absolute; left: 28px; top: 50%;
-      transform: translateY(-50%); color: #fff; font-family: Heebo, sans-serif; font-weight: 900; font-size: 1.15rem; }}
-  header[data-testid="stHeader"]::after {{ content: ""; position: absolute; left: 160px; top: 50%;
+      transform: translateY(-50%); color: #fff; font-family: Heebo, sans-serif; font-weight: 900; font-size: 1.44rem; }}
+  header[data-testid="stHeader"]::after {{ content: ""; position: absolute; left: 196px; top: 50%;
       transform: translateY(-50%); width: 34px; height: 30px;
       background: url("{HEADER_BURGER}") no-repeat center / contain; }}
   section[data-testid="stSidebar"] > div {{ background: {SIDEBAR}; }}
   section[data-testid="stSidebar"] {{ border-right: 1px solid #E6DCCB; }}
   section[data-testid="stSidebar"] * {{ color: {DARK} !important; }}
+  section[data-testid="stSidebar"] a span {{ font-size: 1.08rem !important; }}
   section[data-testid="stSidebar"] a[aria-current="page"] {{ background: #fff !important; box-shadow: inset 3px 0 0 {GREEN}; }}
   section[data-testid="stSidebar"] a:hover {{ background: rgba(255,255,255,.7) !important; }}
   .block-container {{ padding: 4.5rem 2.5rem 2rem; max-width: 1680px; }}   /* use the full width of a desktop screen */
@@ -68,27 +69,27 @@ CSS = f"""
              box-shadow: 0 2px 10px rgba(90,46,18,.07);
              margin-bottom: 1.2rem; }}
   .mc-kicker {{ display: inline-block; background: {YELLOW}; color: {DARK}; font-weight: 700;
-               border-radius: 999px; padding: 2px 14px; font-size: .85rem;
+               border-radius: 999px; padding: 2px 14px; font-size: 1.06rem;
                letter-spacing: 0; }}
-  .mc-hero h1 {{ color: {DARK}; font-weight: 900; font-family: Heebo, sans-serif; letter-spacing: -.5px; margin: .5rem 0 .2rem; font-size: 2.1rem; }}
-  .mc-hero p {{ margin: .6rem 0 0; font-size: 1.3rem; font-weight: 700; line-height: 1.4; color: {DARK}; font-family: Heebo, sans-serif; }}
+  .mc-hero h1 {{ color: {DARK}; font-weight: 900; font-family: Heebo, sans-serif; letter-spacing: -.5px; margin: .5rem 0 .2rem; font-size: 2.42rem; }}
+  .mc-hero p {{ margin: .6rem 0 0; font-size: 1.5rem; font-weight: 700; line-height: 1.4; color: {DARK}; font-family: Heebo, sans-serif; }}
   .mc-hero, .mc-note {{ direction: ltr; text-align: left; }}
   .mc-hero {{ position: relative; }}
   .mc-why {{ margin-top: 14px; padding: 10px 14px; background: {CREAM}; border-radius: 12px;
-      border-left: 4px solid {GREEN}; color: {BROWN}; font-size: .95rem; line-height: 1.6; max-width: 900px; }}
+      border-left: 4px solid {GREEN}; color: {BROWN}; font-size: 1.19rem; line-height: 1.6; max-width: 900px; }}
   .mc-why b {{ color: {GREEN}; margin-left: 4px; }}
   .mc-help-row {{ position: relative; height: 34px; margin-bottom: -6px; z-index: 50; }}
   .mc-help {{ position: absolute; left: 6px; top: 0; z-index: 50; }}
   div[data-testid="stMarkdown"]:has(.mc-help-row), div[data-testid="stElementContainer"]:has(.mc-help-row) {{ overflow: visible !important; z-index: 50; }}
   .mc-help summary {{ list-style: none; cursor: pointer; width: 34px; height: 34px; border-radius: 50%;
-      background: {RED}; color: #fff; font-weight: 900; font-size: 1.15rem; display: flex;
+      background: {RED}; color: #fff; font-weight: 900; font-size: 1.44rem; display: flex;
       align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(218,41,28,.35);
       transition: transform .15s; user-select: none; }}
   .mc-help summary::-webkit-details-marker {{ display: none; }}
   .mc-help summary:hover {{ transform: scale(1.08); }}
   .mc-help[open] summary {{ background: #B81F15; }}
   .mc-bubble {{ direction: ltr; text-align: left; position: absolute; left: 0; top: 46px; width: 380px; background: #fff; color: {DARK};
-      border-radius: 14px; padding: 12px 14px; font-size: .95rem; line-height: 1.5;
+      border-radius: 14px; padding: 12px 14px; font-size: 1.19rem; line-height: 1.5;
       box-shadow: 0 8px 24px rgba(0,0,0,.16); border: 1px solid #EFE6D6; }}
   .mc-bubble ul {{ margin: 6px 0 0; padding-left: 18px; }}
   .mc-bubble li {{ margin: 3px 0; }}
@@ -103,52 +104,53 @@ CSS = f"""
   .home-hero {{ background: #fff; border-radius: 22px; padding: 30px 30px 26px;
                box-shadow: 0 2px 10px rgba(90,46,18,.07); margin-bottom: 22px; }}
   .home-kicker {{ display: inline-block; background: {YELLOW}; color: {DARK}; font-weight: 700; border-radius: 999px;
-                 padding: 2px 12px; font-size: .78rem; }}
-  .home-hero h1 {{ margin: 4px 0 8px; font-size: 2rem; font-weight: 900; letter-spacing: -.5px; line-height: 1.2; color: {DARK}; }}
-  .home-hero p {{ margin: 0; font-size: 1.02rem; max-width: none; color: {GREY}; line-height: 1.6; }}
+                 padding: 2px 12px; font-size: 0.98rem; }}
+  .home-hero h1 {{ margin: 4px 0 8px; font-size: 2.30rem; font-weight: 900; letter-spacing: -.5px; line-height: 1.2; color: {DARK}; }}
+  .home-hero p {{ margin: 0; font-size: 1.27rem; max-width: none; color: {GREY}; line-height: 1.6; }}
   .stats {{ display: flex; gap: 14px; flex-wrap: wrap; margin-top: 20px; }}
   .stat {{ flex: 1 1 160px; background: {CREAM}; border-radius: 16px; padding: 14px 18px;
           border-left: 4px solid {YELLOW}; }}
-  .stat .v {{ font-size: 1.7rem; white-space: nowrap; font-weight: 900; color: {RED}; line-height: 1; }}
-  .stat .l {{ font-size: .9rem; color: {BROWN}; margin-top: 4px; font-weight: 700; }}
+  .stat .v {{ font-size: 1.95rem; white-space: nowrap; font-weight: 900; color: {RED}; line-height: 1; }}
+  .stat .l {{ font-size: 1.12rem; color: {BROWN}; margin-top: 4px; font-weight: 700; }}
 
   .qcard {{ background: #fff; border-radius: 20px; padding: 18px 18px 14px; border-top: 8px solid {YELLOW};
-           box-shadow: 0 2px 10px rgba(90,46,18,.07); min-height: 455px; transition: transform .15s, box-shadow .15s; }}
+           box-shadow: 0 2px 10px rgba(90,46,18,.07); min-height: 0; transition: transform .15s, box-shadow .15s; }}
   .qcard:hover {{ transform: translateY(-3px); box-shadow: 0 8px 20px rgba(90,46,18,.12); }}
-  .qcard .num {{ font-size: .8rem; font-weight: 900; color: {RED}; }}
-  .qcard h2 {{ margin: 6px 0 8px; font-size: 1.15rem; font-weight: 700; line-height: 1.35; color: {BROWN}; min-height: 5.75em !important; font-family: Heebo, sans-serif !important; }}
+  .qcard .num {{ font-size: 1.00rem; font-weight: 900; color: {RED}; }}
+  .qcard h2 {{ margin: 6px 0 8px; font-size: 1.44rem; font-weight: 700; line-height: 1.35; color: {BROWN}; min-height: 4.2em !important; font-family: Heebo, sans-serif !important; }}
   .home [data-testid="stHeaderActionElements"], .mc-hero [data-testid="stHeaderActionElements"] {{ display: none !important; }}
   .qcard .art {{ background: {CREAM}; border-radius: 14px; padding: 10px; margin-bottom: 12px; }}
-  .qcard .art svg {{ width: 100%; height: auto; display: block; }}
-  .qcard p {{ margin: 0 0 8px; color: {GREY}; font-size: .92rem; }}
+  .qcard .art svg {{ width: 100%; height: auto; max-height: 250px; display: block; margin: 0 auto; }}   /* keep the illustration in proportion to the text */
+  .qcard p {{ margin: 0 0 8px; color: {GREY}; font-size: 1.15rem; }}
 
   .info {{ background: #fff; border-radius: 16px; padding: 16px 18px; border-left: 6px solid {YELLOW};
           }}
   .rank-teaser {{ display: flex; align-items: center; gap: 18px; margin-top: 1.2rem; padding: 18px 22px; border-radius: 18px;
       background: linear-gradient(120deg, {GREEN}, #2E7D32); color: #fff; box-shadow: 0 6px 18px rgba(27,94,32,.2); }}
-  .rank-teaser h3 {{ color: {YELLOW} !important; margin: 0 0 4px; font-family: Heebo, sans-serif; font-weight: 900; }}
-  .rank-teaser p {{ margin: 0; color: #fff; }}
-  .rank-teaser .trophy {{ font-size: 46px; }}
+  .rank-teaser h3 {{ color: {YELLOW} !important; margin: 0 0 4px; font-size: 1.9rem; font-family: Heebo, sans-serif; font-weight: 900; }}
+  .rank-teaser p {{ margin: 0; color: #fff; font-size: 1.2rem; }}
+  .rank-teaser .trophy {{ font-size: 56px; }}
   .info-row {{ display: flex; gap: 1rem; align-items: stretch; direction: ltr; margin-top: .6rem; }}
   .info-row .info {{ flex: 1 1 0; min-width: 0; }}
-  .info h3 {{ margin: 0 0 6px; font-size: 1.05rem; font-weight: 900; color: {BROWN}; }}
-  .info p {{ margin: 0; font-size: .94rem; color: {BROWN}; line-height: 1.6; }}
+  .info h3 {{ margin: 0 0 6px; font-size: 1.31rem; font-weight: 900; color: {BROWN}; }}
+  .info p {{ margin: 0; font-size: 1.17rem; color: {BROWN}; line-height: 1.6; }}
   .sources {{ margin-top: 18px; background: #fff; border-radius: 16px; padding: 12px 18px;
              border-left: 6px solid {GREEN}; color: {BROWN}; font-weight: 700; }}
   .site-foot {{ direction: ltr; margin-top: 28px; padding: 18px 4px 6px; border-top: 1px solid #E6DCCB;
                display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-               color: {GREY}; font-size: .85rem; font-family: Heebo, sans-serif; }}
+               color: {GREY}; font-size: 1.06rem; font-family: Heebo, sans-serif; }}
 
   /* home page buttons: the page links, styled as red pills */
   div[data-testid="stPageLink"] {{ display: flex; justify-content: flex-start; }}
   div[data-testid="stPageLink"] a {{ background: {GREEN_BTN} !important; color: #fff !important; border-radius: 999px;
-     padding: 5px 16px; font-weight: 700; justify-content: center; font-size: .9rem; }}
-  div[data-testid="stPageLink"] a p {{ color: #fff !important; }}
+     padding: 5px 16px; font-weight: 700; justify-content: center; font-size: 1.12rem; }}
+  div[data-testid="stPageLink"] a p {{ color: #fff !important; font-size: 1.1rem !important; }}
+  div[data-testid="stPageLink"] a {{ padding: 8px 20px !important; }}
   div[data-testid="stPageLink"] a:hover {{ background: {GREEN} !important; }}
   div[data-testid="stPageLink"] a span {{ color: #fff !important; }}
 
   @media (max-width: 860px) {{
-    .home-hero h1 {{ font-size: 1.7rem; }}
+    .home-hero h1 {{ font-size: 1.95rem; }}
     .qcard, .info, .qcard h2 {{ min-height: 0; }}
     .info-row {{ flex-direction: column; }}
   }}
@@ -410,7 +412,7 @@ def page_t1() -> None:
     hero("Work minutes per Big Mac",
          "How many minutes of work does one Big Mac cost, by country and year?", "Task 1",
          HELP["t1"], WHY["t1"])
-    embed("task1_work_minutes.py", "task1_work_minutes.html", 880)   # scrolls inside, so the title and year slider stay visible
+    embed("task1_work_minutes.py", "task1_work_minutes.html", 960)   # scrolls inside, so the title and year slider stay visible
 
 
 def page_t3a() -> None:

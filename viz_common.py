@@ -14,12 +14,12 @@ VIZ_JS   - small helpers:
 
 VIZ_CSS = """
 *{box-sizing:border-box}
-body{margin:0;background:#f5f7fa;color:#243448;font:14px Arial,sans-serif}
+body{margin:0;background:#f5f7fa;color:#243448;font:17px Arial,sans-serif}
 main{max-width:1500px;margin:14px auto;padding:0 14px}
 .vz-card{background:#fff;border:1px solid #dce2e8;border-radius:12px;padding:16px 20px 12px;text-align:left}
 .vz-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:10px}
 .vz-head .txt{flex:1 1 420px;min-width:0}
-.vz-title{font-size:23px;line-height:1.25;margin:0 0 4px;color:#1B5E20;text-align:left}
+.vz-title{font-size:26px;line-height:1.25;margin:0 0 4px;color:#1B5E20;text-align:left}
 .vz-sub{margin:0;color:#596779;line-height:1.45;text-align:left;max-width:900px}
 .vz-tabs{display:inline-flex;border:1px solid #cbd4df;border-radius:8px;overflow:hidden}
 .vz-tabs button{border:0;border-radius:0;margin:0;padding:6px 14px;background:#fff;font:inherit;cursor:pointer;color:#465567}
@@ -29,7 +29,7 @@ main{max-width:1500px;margin:14px auto;padding:0 14px}
 .vz-controls .sep{width:1px;height:22px;background:#dce2e8}
 [data-pane][hidden]{display:none}
 .vz-table{max-height:620px;overflow:auto;border:1px solid #edf0f3;border-radius:8px}
-.vz-table table{border-collapse:collapse;width:100%;font-size:13px}
+.vz-table table{border-collapse:collapse;width:100%;font-size:16px}
 .vz-table th,.vz-table td{padding:6px 10px;border-bottom:1px solid #edf0f3;text-align:right;white-space:nowrap}
 .vz-table th:first-child,.vz-table td:first-child{text-align:left}
 .vz-table th{position:sticky;top:0;background:#f5f7fa;cursor:pointer;user-select:none;color:#243448}
@@ -38,10 +38,10 @@ main{max-width:1500px;margin:14px auto;padding:0 14px}
 .vz-table tr:hover td{background:#fafcfa}
 .vz-table td.na{color:#9aa5b1;font-style:italic}
 .vz-foot{display:flex;align-items:flex-end;gap:14px;border-top:1px solid #edf0f3;margin-top:8px;padding-top:8px}
-.vz-foot .txt{flex:1;min-width:0;font-size:12px;color:#596779;line-height:1.5}
+.vz-foot .txt{flex:1;min-width:0;font-size:15px;color:#596779;line-height:1.5}
 .vz-foot p{margin:2px 0}
 .vz-missing{color:#7b8794;font-style:italic}
-.vz-dl{font:inherit;font-size:13px;background:#fff;border:1px solid #cbd4df;border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.vz-dl{font:inherit;font-size:16px;background:#fff;border:1px solid #cbd4df;border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
 .vz-dl:hover{background:#edf2f7}
 :focus-visible{outline:3px solid #FFC72C;outline-offset:2px}
 /* red question mark + help bubble */
@@ -51,7 +51,7 @@ main{max-width:1500px;margin:14px auto;padding:0 14px}
 .help summary::-webkit-details-marker{display:none}
 .help[open] summary{background:#B81F15}
 .help .bubble{position:absolute;right:0;top:40px;width:320px;background:#fff;border:1px solid #e6dccb;border-radius:12px;padding:10px 14px;
-  box-shadow:0 8px 24px rgba(0,0,0,.16);font-size:13px;line-height:1.5;z-index:60;color:#243448}
+  box-shadow:0 8px 24px rgba(0,0,0,.16);font-size:16px;line-height:1.5;z-index:60;color:#243448}
 .help .bubble ul{margin:0;padding-left:18px}.help .bubble li{margin:3px 0}.help .bubble b{color:#1B5E20}
 """
 
