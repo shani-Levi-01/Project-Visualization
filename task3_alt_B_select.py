@@ -30,6 +30,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from country_picker import PICKER_CSS, PICKER_JS
+from viz_common import VIZ_CSS, VIZ_JS
 from plotly.offline import get_plotlyjs
 
 CURRENCY_MODE = 'yoy'          # 'yoy' or 'cumulative'
@@ -41,6 +42,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 csv = next((a for a in sys.argv[1:] if a.endswith('.csv')), os.path.join(here, 'data', 'processed', 'bigmac_clean.csv'))
 out_html = os.path.join(here, 'task3_alt_B_select.html')          # project folder, next to dashboard.py
 df = pd.read_csv(csv)
+all_names = set(df['name'].dropna())
 
 # ---------------------------------------------------------------- preparation
 df = df[df['iso_a3'] != 'VEN']
@@ -90,6 +92,8 @@ countries = (d.drop_duplicates('iso_a3')[['iso_a3', 'name', 'region', 'base_year
 meta = {r.iso_a3: dict(name=r.name, region=r.region, base=int(r.base_year))
         for r in countries.itertuples()}
 regions = list(dict.fromkeys(countries['region']))
+# Big Mac countries that never appear here (too few consecutive years with prices and inflation)
+never = sorted(all_names - {m['name'] for m in meta.values()})
 print(f'{len(meta)} countries, years {min(frames)}-{max(frames)}, currency mode = {CURRENCY_MODE}')
 
 HTML = r"""<!DOCTYPE html>
@@ -98,34 +102,28 @@ HTML = r"""<!DOCTYPE html>
 <title>Did the Big Mac price keep up with inflation?</title>
 <script>__PLOTLYJS__</script>
 <style>
- *{box-sizing:border-box}
- body{margin:0;background:#f5f7fa;color:#243448;font:14px Arial,sans-serif}
- main{max-width:1180px;margin:18px auto;padding:0 16px}
- h1{font-size:25px;margin:0 0 6px;color:#1B5E20;text-align:center}
- .sub{margin:0 auto 14px;color:#596779;text-align:center;max-width:980px;line-height:1.5}
- .panel{background:#fff;border:1px solid #dce2e8;border-radius:9px;padding:12px 14px;margin-bottom:12px;min-width:0}
- .controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
- .controls .sep{width:1px;height:22px;background:#dce2e8}
- .controls label{display:flex;align-items:center;gap:6px;color:#465567}
+__VIZ_CSS__
+ .vz-controls label{display:flex;align-items:center;gap:6px;color:#465567}
  button{font:inherit;font-size:13px;padding:5px 10px;border:1px solid #cbd4df;border-radius:6px;background:#fff;cursor:pointer;color:inherit}
  button:hover{background:#edf2f7}
  button.on{background:#1B5E20;color:#fff;border-color:#1B5E20}
  select{font:inherit;padding:5px 6px;border:1px solid #cbd4df;border-radius:6px;background:#fff}
  input[type=range]{flex:1 1 140px;min-width:110px;accent-color:#2E7D32}
  #yearLbl{font-weight:bold;font-size:16px;min-width:44px}
- #chart{width:100%;height:660px}
- .count{color:#657384;font-size:12px;margin-top:6px}
- .tip{font-size:12px;color:#657384;margin:6px 0 0}
- .tip b{color:#1B5E20}
+ #chart{width:100%;height:640px}
+ .count{color:#657384;font-size:12px}
 __PICKER_CSS__
 </style></head><body><main>
-<h1>Did the Big Mac price keep up with inflation?</h1>
-<p class="sub">Each circle is a country, measured from its first year in the data. <b>Position</b>: how much prices in general rose (→)
-vs. how much the Big Mac price rose (↑). Circles <b>above the dashed line</b> got more expensive than inflation explains.
-<b>Size</b>: GDP per capita (bigger = richer). <b>Colour</b>: choose what it shows in the bar below.</p>
-<div class="panel controls">
+<article class="vz-card">
+<header class="vz-head"><div class="txt">
+ <h1 class="vz-title">Did the Big Mac price keep up with inflation?</h1>
+ <p class="vz-sub">Each circle is a country. Right = more inflation, up = bigger Big Mac price rise, measured from the country's first year.
+ Above the dashed line = the Big Mac rose faster than inflation. Size = GDP per capita.</p></div>
+ <div class="vz-tabs" role="tablist"><button data-tab="chart" class="on" type="button">&#128202; Chart</button><button data-tab="table" type="button">&#9638; Table</button></div>
+</header>
+<div class="vz-controls">
  <span id="picker"></span>
- <button id="play">▶ Play</button>
+ <button id="play" type="button">▶ Play</button>
  <span>Year</span><input type="range" id="year" aria-label="Year"><span id="yearLbl"></span>
  <span class="sep"></span>
  <label>Colour by <select id="colorBy">
@@ -133,18 +131,23 @@ vs. how much the Big Mac price rose (↑). Circles <b>above the dashed line</b> 
    <option value="region">Region</option>
 </select></label>
  <span class="sep"></span>
- <button id="zMain" class="on" title="Zoom in on where most countries are">Main group</button>
- <button id="zAll" title="Show every country, including the extreme ones">Show all</button>
+ <button id="zMain" class="on" type="button" title="Zoom in on where most countries are">Main group</button>
+ <button id="zAll" type="button" title="Show every country, including the extreme ones">Show all</button>
 </div>
-<div class="panel">
- <div id="chart"></div>
- <p class="tip"><b>Tip:</b> use the <b>magnifier</b> at the top right of the chart and drag a box over any part of it to cut out and
- enlarge that area. Double-click the chart (or press the <b>house</b> icon) to go back. Hover any icon to see what it does.</p>
- <div class="count" id="count"></div>
-</div>
+<section data-pane="chart"><div id="chart"></div></section>
+<section data-pane="table" hidden><div class="vz-table" id="tbl"></div></section>
+<footer class="vz-foot"><div class="txt">
+ <p class="count" id="count"></p>
+ <p class="vz-missing" id="missing"></p>
+ <p><b>Data source:</b> The Economist Big Mac Index (local prices, exchange rates); World Bank (inflation, GDP per capita).
+ Growth is measured from each country's first year with data; currency change is against the previous year.</p></div>
+ <button class="vz-dl" id="dl" type="button">&#11015; Download CSV</button>
+</footer>
+</article>
 </main>
 <script>
-const FRAMES = __FRAMES__, META = __META__, REGIONS = __REGIONS__;
+__VIZ_JS__
+const FRAMES = __FRAMES__, META = __META__, REGIONS = __REGIONS__, NEVER = __NEVER__;
 const CLIP = __CLIP__, GDP_MAX = __GDPMAX__, MAX_D = __MAXD__, CURTXT = "__CURTXT__";
 const SCALE = [[0,'#b2182b'],[0.25,'#ef8a62'],[0.5,'#f7f7f7'],[0.75,'#67a9cf'],[1,'#2166ac']];
 const REGION_COLORS = ['#E69F00','#56B4E9','#009E73','#CC79A7','#D55E00','#0072B2','#999999'];  // colour-blind safe
@@ -221,7 +224,7 @@ function draw(){
   const layout = {
     margin:{t:20,r:10,b:60,l:70}, plot_bgcolor:'#fcfcfc', paper_bgcolor:'#fff', hovermode:'closest', font:{size:12},
     uirevision: (zoomAll?'all':'main'),                             // keep the user's zoom while playing through the years
-    showlegend:true, legend:{x:0.8,y:legendY,yanchor:'top',itemsizing:colorBy==='region'?'constant':'trace'},
+    showlegend:true, legend:{x:0.8,y:legendY,yanchor:'top',itemclick:false,itemdoubleclick:false,itemsizing:colorBy==='region'?'constant':'trace'},
     xaxis:{domain:[0,0.74], type:'log', range:r, gridcolor:'#eee', zeroline:false,
            title:'Prices in general rose by (cumulative inflation, log)', ...tk},
     yaxis:{type:'log', range:r, gridcolor:'#eee', zeroline:false, title:'Big Mac price rose by (log)',
@@ -243,8 +246,29 @@ function draw(){
   const off = pts.filter(p => Math.log10(Math.max(p.x,p.y)) > r[1]).map(p=>META[p.iso].name);
   document.getElementById('count').innerHTML =
     `${selected.size} of ${Object.keys(META).length} countries selected · ${pts.length} have data in ${year}` +
-    (off.length ? `<br><span style="color:#b2182b">Outside the view: ${off.join(', ')} — press “Show all”</span>` : '');
+    (off.length ? ` · <span style="color:#b2182b">Outside the view: ${off.join(', ')}. Press “Show all”.</span>` : '');
+  const have = new Set(pts.map(p=>p.iso));
+  const miss = [...selected].filter(i=>!have.has(i)).map(i=>META[i].name).sort();
+  document.getElementById('missing').textContent =
+    (miss.length ? `No data in ${year} for: ${miss.join(', ')}. ` : '') +
+    (NEVER.length ? `Not in this chart (too few years of prices and inflation): ${NEVER.join(', ')}.` : '');
+  if (vzCurrent()==='table') drawTable();
 }
+
+// ---------- table view and CSV
+const pct0 = v => v===null ? null : Math.round(v*10)/10;
+function rowsFor(y){ return (FRAMES[y]||[]).filter(p=>selected.has(p.iso)).map(p=>({
+  country:META[p.iso].name, region:META[p.iso].region, year:y, since:META[p.iso].base,
+  infl:pct0((p.x-1)*100), price:pct0((p.y-1)*100), gap:pct0((p.y/p.x-1)*100), cur:p.cur, gdp:p.gdp})); }
+const TCOLS=[{key:'country',label:'Country'},{key:'region',label:'Region'},{key:'since',label:'Measured since'},
+  {key:'infl',label:'Prices in general rose (%)',fmt:v=>v.toFixed(1)},{key:'price',label:'Big Mac price rose (%)',fmt:v=>v.toFixed(1)},
+  {key:'gap',label:'Big Mac vs. inflation (%)',fmt:v=>(v>0?'+':'')+v.toFixed(1)},
+  {key:'cur',label:'Currency vs. USD, 1 year (%)',fmt:v=>(v>0?'+':'')+v.toFixed(1)},
+  {key:'gdp',label:'GDP per capita (US$)',fmt:v=>Math.round(v).toLocaleString('en-US')}];
+function drawTable(){ vzTable(document.getElementById('tbl'), TCOLS, rowsFor(year)); }
+vzTabs(t => { if (t==='table') drawTable(); else Plotly.Plots.resize('chart'); });
+document.getElementById('dl').onclick = () =>
+  vzDownload('big_mac_price_vs_inflation.csv', [{key:'year',label:'Year'}].concat(TCOLS), YEARS.flatMap(rowsFor));
 
 // ---------- country menu (popup, grouped by region)
 __PICKER_JS__
@@ -278,6 +302,7 @@ page = (HTML.replace('__FRAMES__', json.dumps(frames))
             .replace('__REGIONS__', json.dumps(regions))
             .replace('__CLIP__', str(CLIP)).replace('__GDPMAX__', str(gdp_max))
             .replace('__MAXD__', str(MAX_D)).replace('__CURTXT__', cur_txt)
+            .replace('__VIZ_CSS__', VIZ_CSS).replace('__VIZ_JS__', VIZ_JS).replace('__NEVER__', json.dumps(never))
             .replace('__PICKER_CSS__', PICKER_CSS).replace('__PICKER_JS__', PICKER_JS)
             .replace('__PLOTLYJS__', get_plotlyjs()))   # Plotly built in, so the page also works offline
 with open(out_html, 'w', encoding='utf-8') as f:

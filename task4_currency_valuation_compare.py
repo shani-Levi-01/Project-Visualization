@@ -14,6 +14,9 @@ import json
 import pandas as pd
 from plotly.offline import get_plotlyjs
 
+from country_picker import PICKER_CSS, PICKER_JS
+from viz_common import VIZ_CSS, VIZ_JS
+
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE / 'data' / 'processed' / 'bigmac_clean.csv'
 if not SOURCE.exists():
@@ -23,6 +26,7 @@ OUTPUT = HERE / 'task4_currency_valuation_compare.html'
 raw = pd.read_csv(SOURCE)
 raw['date'] = pd.to_datetime(raw['date'], errors='coerce')
 raw['USD_adjusted'] = pd.to_numeric(raw['USD_adjusted'], errors='coerce') * 100
+all_names = set(raw['name'].dropna())
 raw = raw.dropna(subset=['name', 'date', 'USD_adjusted'])
 
 # per-country series
@@ -50,37 +54,19 @@ world = {
     'q75': [round(float(v), 2) for v in ref['q75']],
 }
 
+# Big Mac countries with no GDP-adjusted valuation at all
+never = sorted(all_names - set(data))
+
 html = r'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Currency valuation over time - comparison</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f5f7fa;color:#243448;font:14px Arial,sans-serif}
-main{max-width:1180px;margin:18px auto;padding:0 16px}
-h1{font-size:25px;margin:0 0 7px}
-p{margin:5px 0 14px;color:#596779}
-.panel{background:white;border:1px solid #dce2e8;border-radius:9px;padding:13px;margin-bottom:14px;min-width:0}
+__VIZ_CSS__
+__PICKER_CSS__
 button{background:white;border:1px solid #cbd4df;border-radius:5px;padding:5px 9px;cursor:pointer;font:inherit;color:inherit}
 button:hover{background:#edf2f7}
-input[type=checkbox]{accent-color:#335c81}
-/* toolbar: every control on the same side */
-.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}
-.toolbar .sep{width:1px;height:22px;background:#dce2e8}
-.toolbar label{display:flex;align-items:center;gap:5px;font-size:13px;color:#465567;cursor:pointer;white-space:nowrap}
-.toolbar select{padding:5px 6px;border:1px solid #cbd4df;border-radius:5px;font:inherit;background:white}
-/* countries dropdown */
-.dd{position:relative}
-#ddBtn{font-weight:bold;display:flex;align-items:center;gap:6px}
-#ddBtn::after{content:"▾";font-size:11px}
-.dd-menu{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:20;width:300px;background:white;border:1px solid #dce2e8;
-  border-radius:9px;box-shadow:0 10px 28px rgba(36,52,72,.18);padding:12px}
-.dd.open .dd-menu{display:block}
-.dd-menu input[type=search]{width:100%;padding:7px;border:1px solid #cbd4df;border-radius:5px;margin-bottom:8px}
-.dd-actions{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
-#countries{max-height:330px;overflow:auto}
-#countries .region{font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#7b8794;margin:10px 0 2px;
-  display:flex;justify-content:space-between;align-items:center}
-#countries .region button{font-size:11px;padding:1px 6px;text-transform:none;letter-spacing:0;font-weight:normal}
-#countries label{display:block;padding:3px 0;cursor:pointer}
-#countries [hidden]{display:none}
+input[type=checkbox]{accent-color:#2E7D32}
+.vz-controls label{display:flex;align-items:center;gap:5px;font-size:13px;color:#465567;cursor:pointer;white-space:nowrap}
+.vz-controls select{padding:5px 6px;border:1px solid #cbd4df;border-radius:5px;font:inherit;background:white}
+.panel{background:white;border:1px solid #dce2e8;border-radius:9px;margin-bottom:10px;min-width:0}
 /* collapsible side-by-side tab */
 details.panel{padding:0}
 details.panel>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:bold;font-size:15px;display:flex;align-items:center;gap:8px}
@@ -91,7 +77,7 @@ details.panel>summary .hint{font-weight:normal;font-size:12px;color:#7b8794}
 details.panel[open]>summary .hint{display:none}
 .snap-body{padding:0 14px 12px}
 .slider{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.slider input{flex:0 1 320px;accent-color:#335c81}
+.slider input{flex:0 1 320px;accent-color:#2E7D32}
 #dateLabel{font-weight:bold;min-width:70px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin:2px 0 8px;color:#465567}
 .sw{display:inline-block;width:13px;height:11px;margin-right:5px;vertical-align:middle;border-radius:2px}
@@ -107,19 +93,15 @@ details.panel[open]>summary .hint{display:none}
 .grid.focus .country-chart{height:480px}
 #back{display:none;margin-bottom:8px}
 #back.on{display:inline-block}
-.note{font-size:11px;color:#657384;line-height:1.5;margin:9px 0 0}
-@media(max-width:650px){.dd-menu{width:260px}}
 </style><script>__PLOTLY__</script></head><body><main>
-<h1>Currency valuation over time</h1>
-<p>GDP-adjusted Big Mac Index | Percentage above or below the implied fair value against the US dollar</p>
-
-<div class="toolbar">
- <div class="dd" id="dd"><button id="ddBtn" type="button">Countries</button>
-  <div class="dd-menu">
-   <input id="search" type="search" placeholder="Search countries" aria-label="Search countries">
-   <div class="dd-actions"><button id="all" type="button">Select all</button><button id="clear" type="button">Clear all</button><button id="reset" type="button">Reset</button></div>
-   <div id="countries"></div>
-  </div></div>
+<article class="vz-card">
+<header class="vz-head"><div class="txt">
+ <h1 class="vz-title">Currency valuation over time</h1>
+ <p class="vz-sub">How far each currency is above (orange) or below (blue) its Big Mac fair value against the US dollar, adjusted for GDP per capita.</p></div>
+ <div class="vz-tabs" role="tablist"><button data-tab="chart" class="on" type="button">&#128202; Chart</button><button data-tab="table" type="button">&#9638; Table</button></div>
+</header>
+<div class="vz-controls">
+ <span id="picker"></span>
  <span class="sep"></span>
  <label>Sort by <select id="sort">
    <option value="added">Order added</option>
@@ -128,64 +110,54 @@ details.panel[open]>summary .hint{display:none}
  <span class="sep"></span>
  <label><input type="checkbox" id="shared" checked> Same scale</label>
  <label><input type="checkbox" id="showMed" checked> World median</label>
- <label><input type="checkbox" id="showBand" checked> Middle 50% band</label>
+ <label><input type="checkbox" id="showBand"> Middle 50% band</label>
 </div>
 
 <details class="panel" id="snap">
  <summary>Side by side at <span id="dateTitle"></span> <span class="hint">· click to open</span></summary>
  <div class="snap-body">
-  <div class="slider"><span>Date</span><input id="date" type="range" min="0" step="1"><span id="dateLabel"></span></div>
+  <div class="slider"><span>Date</span><input id="date" type="range" min="0" step="1" aria-label="Date"><span id="dateLabel"></span></div>
   <div id="snapshot"></div>
  </div>
 </details>
 
-<div class="panel">
+<section data-pane="chart">
  <div class="legend" id="legend"></div>
  <button id="back" type="button">← Back to all countries</button>
  <div id="chart" class="grid"></div>
- <p class="note">Source: bigmac_clean.csv · USD_adjusted × 100. All panels share the same time axis; with “Same scale” on they also share the y-axis, so heights can be compared directly. The grey band and dashed line summarise all countries measured on each date. Lines interpolate between observations and break where a country has a gap of more than three years.</p>
-</div>
+</section>
+<section data-pane="table" hidden><div class="vz-table" id="tbl"></div></section>
+<footer class="vz-foot"><div class="txt">
+ <p class="vz-missing" id="missing"></p>
+ <p><b>Data source:</b> The Economist Big Mac Index (GDP-adjusted). Lines connect the measurements; periods of more than three years without a
+ measurement are shaded grey. The world median and middle 50% are taken over all countries measured on each date.</p></div>
+ <button class="vz-dl" id="dl" type="button">&#11015; Download CSV</button>
+</footer>
+</article>
 </main>
 <script>
-const data=__DATA__, world=__WORLD__;
+__VIZ_JS__
+const data=__DATA__, world=__WORLD__, NEVER=__NEVER__;
+// why a country has a long gap, shown in the gap's hover box
+const GAP_NOTE={'Israel':'Israel was not included in The Economist\'s<br>Big Mac Index between 2002 and 2009.'};
 const POS='rgba(211,138,103,0.78)', NEG='rgba(121,175,211,0.78)';
 const names=Object.keys(data);
 const defaults=['Israel','China','Argentina','Switzerland','Brazil'].filter(n=>names.includes(n));
-let order=[...defaults];                       // selection order = default sort
 const dates=world.dates;
 let di=dates.length-1;
-const mean=Object.fromEntries(names.map(n=>[n,data[n].values.reduce((a,b)=>a+b,0)/data[n].values.length]));
+const order=[...defaults];                       // selection order = default sort
+const selected=new Set(defaults);
 const $=id=>document.getElementById(id);
-
-// ---- countries dropdown: grouped by region, A-Z inside
-const regions=[...new Set(names.map(n=>data[n].region))].sort();
-const list=$('countries');
-for(const r of regions){
- const head=document.createElement('div');head.className='region';head.dataset.region=r;
- const t=document.createElement('span');t.textContent=r;
- const b=document.createElement('button');b.type='button';b.textContent='Select region';
- b.onclick=()=>{names.filter(n=>data[n].region===r).sort((a,b)=>a.localeCompare(b)).forEach(n=>{if(!order.includes(n))order.push(n)});sync()};
- head.append(t,b);list.append(head);
- for(const n of names.filter(n=>data[n].region===r).sort((a,b)=>a.localeCompare(b))){
-  const l=document.createElement('label'),cb=document.createElement('input');
-  cb.type='checkbox';cb.dataset.country=n;l.dataset.region=r;
-  cb.onchange=()=>{if(cb.checked){if(!order.includes(n))order.push(n)}else order=order.filter(x=>x!==n);drawAll()};
-  l.append(cb,document.createTextNode(' '+n));list.append(l)}}
-function sync(){for(const cb of list.querySelectorAll('input'))cb.checked=order.includes(cb.dataset.country);drawAll()}
-$('search').oninput=e=>{const q=e.target.value.toLowerCase();
- list.querySelectorAll('label').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(q));
- list.querySelectorAll('.region').forEach(h=>h.hidden=![...list.querySelectorAll('label[data-region="'+h.dataset.region+'"]')].some(l=>!l.hidden))};
-$('all').onclick=()=>{[...regions].forEach(r=>names.filter(n=>data[n].region===r).sort((a,b)=>a.localeCompare(b)).forEach(n=>{if(!order.includes(n))order.push(n)}));sync()};
-$('clear').onclick=()=>{order=[];sync()};
-$('reset').onclick=()=>{order=[...defaults];sync()};
-$('ddBtn').onclick=e=>{e.stopPropagation();$('dd').classList.toggle('open')};
-document.addEventListener('click',e=>{if(!$('dd').contains(e.target))$('dd').classList.remove('open')});
-
+const mean=Object.fromEntries(names.map(n=>[n,data[n].values.reduce((a,b)=>a+b,0)/data[n].values.length]));
+__PICKER_JS__
+const picker=countryPicker({mount:$('picker'),countries:names.map(n=>({name:n,region:data[n].region})),
+  selected,order,defaults,onChange:()=>drawAll()});
 // ---- other controls
 const slider=$('date');slider.max=dates.length-1;slider.value=di;
 slider.oninput=()=>{di=+slider.value;drawSnapshot();moveMarkers()};
 $('snap').addEventListener('toggle',()=>{drawSnapshot();moveMarkers()});
-for(const id of ['shared','showMed','showBand','sort'])$(id).onchange=drawPanels;
+for(const id of ['shared','showBand','sort'])$(id).onchange=drawPanels;
+$('showMed').onchange=()=>{drawSnapshot();drawPanels()};   // the median switch also controls the side-by-side tab, for every date
 const pct=v=>{const r=Math.round(v);return (r>0?'+':'')+(r===0?0:r)+'%'};
 const fmt=d=>new Date(d).toLocaleDateString('en-GB',{month:'short',year:'numeric'});
 
@@ -230,7 +202,7 @@ function sortedOrder(){const how=$('sort').value;
  return order}
 function legend(){
  $('legend').innerHTML='<span><i class="sw" style="background:#d38a67"></i>Overvalued (+)</span><span><i class="sw" style="background:#79afd3"></i>Undervalued (−)</span>'
-  +($('showBand').checked?'<span><i class="sw" style="background:#d9dee5"></i>Middle 50% of all countries</span>':'')
+  +($('showBand').checked?'<span><i class="sw" style="background:rgba(126,87,194,0.35);outline:1px dotted #6a4caa"></i>Middle 50% of all countries</span>':'')
   +($('showMed').checked?'<span>- - World median</span>':'')
   +($('snap').open?'<span style="color:#c0392b">│ Selected date</span>':'')}
 function drawPanels(){
@@ -256,28 +228,63 @@ function drawPanels(){
   const [xg,yg]=withGaps(s.dates,s.values);
   const xz=[],yz=[];for(let i=0;i<xg.length;i++){if(yg[i]===null){xz.push(xg[i],xg[i+1]);yz.push(0,0)}else{xz.push(xg[i]);yz.push(yg[i])}}
   const [xf,yf]=splitZero(xz,yz);
+  const gaps=[];for(let i=1;i<s.dates.length;i++)if(Date.parse(s.dates[i])-Date.parse(s.dates[i-1])>3*365.25*86400000)gaps.push([s.dates[i-1],s.dates[i]]);
+  el._gaps=gaps.map(g=>({type:'rect',x0:g[0],x1:g[1],yref:'paper',y0:0,y1:1,fillcolor:'rgba(150,160,172,0.16)',line:{width:0},layer:'below',label:{text:'no data',textposition:'top center',font:{size:10,color:'#8a96a5'}}}));
   const tr=[];
-  if(band)tr.push({x:world.dates,y:world.q75,type:'scatter',mode:'lines',line:{width:0},hoverinfo:'skip'},
-                  {x:world.dates,y:world.q25,type:'scatter',mode:'lines',line:{width:0},fill:'tonexty',fillcolor:'rgba(160,172,186,0.28)',hoverinfo:'skip'});
+  // the middle-50% band is purple with dotted edges, so it is never mistaken for a grey "no data" period
+  if(band)tr.push({x:world.dates,y:world.q75,type:'scatter',mode:'lines',line:{width:1.2,color:'rgba(106,76,170,0.75)',dash:'dot'},hoverinfo:'skip'},
+                  {x:world.dates,y:world.q25,type:'scatter',mode:'lines',line:{width:1.2,color:'rgba(106,76,170,0.75)',dash:'dot'},fill:'tonexty',fillcolor:'rgba(126,87,194,0.20)',hoverinfo:'skip'});
   tr.push({x:xf,y:yf.map(v=>Math.max(0,v)),type:'scatter',mode:'lines',line:{width:0},fill:'tozeroy',fillcolor:POS,hoverinfo:'skip'},
           {x:xf,y:yf.map(v=>Math.min(0,v)),type:'scatter',mode:'lines',line:{width:0},fill:'tozeroy',fillcolor:NEG,hoverinfo:'skip'});
   if(med)tr.push({x:world.dates,y:world.med,type:'scatter',mode:'lines',line:{color:'#243448',width:1.2,dash:'dash'},hovertemplate:'World median %{y:+.1f}%<extra></extra>'});
   tr.push({x:xg,y:yg,type:'scatter',mode:'lines',connectgaps:false,line:{color:'#34495e',width:2.5},hovertemplate:'<b>'+n+'</b><br>%{x|%b %Y}<br>%{y:+.1f}%<extra></extra>'});
+  for(const g of gaps){                  // hover anywhere in a gap shows "Missing value"
+   const a=Date.parse(g[0]),b=Date.parse(g[1]),xs=[];for(let t=a+182*86400000;t<b;t+=182*86400000)xs.push(new Date(t).toISOString().slice(0,10));
+   const txt='<b>'+n+'</b><br>Missing value: no measurement<br>between '+fmt(g[0])+' and '+fmt(g[1])+(GAP_NOTE[n]?'<br><i>'+GAP_NOTE[n]+'</i>':'')+'<extra></extra>';
+   tr.push({x:xs,y:xs.map(()=>0),type:'scatter',mode:'markers',marker:{size:14,opacity:0},hovertemplate:txt,showlegend:false});
+  }
   const title=n+' <span style="font-size:11px;color:#8a96a3">· '+s.region+' · avg '+pct(mean[n])+'</span>';
   Plotly.newPlot(el,tr,{height:big?480:210,margin:big?{l:60,r:20,t:40,b:40}:{l:48,r:10,t:28,b:28},title:{text:title,x:0.03,font:{size:big?17:13}},
    paper_bgcolor:'white',plot_bgcolor:'white',showlegend:false,hovermode:'x unified',font:{family:'Arial',size:11,color:'#243448'},
    xaxis:{type:'date',range:xRange,tickformat:'%Y',dtick:big?'M24':'M60',gridcolor:'#edf0f3',fixedrange:!big},
    yaxis:{range:[-bound,bound],ticksuffix:'%',nticks:big?9:5,gridcolor:'#e9edf1',zeroline:true,zerolinecolor:'#596779',zerolinewidth:1.2,fixedrange:true},
-   shapes:markerShapes()},{displaylogo:false,responsive:true});
+   shapes:(el._gaps||[]).concat(markerShapes())},{displaylogo:false,responsive:true});
  }
 }
 function markerShapes(){return $('snap').open?[{type:'line',x0:dates[di],x1:dates[di],yref:'paper',y0:0,y1:1,line:{color:'#c0392b',width:1.2}}]:[]}
-function moveMarkers(){legend();document.querySelectorAll('.country-chart').forEach(el=>Plotly.relayout(el,{shapes:markerShapes()}))}
-function drawAll(){$('ddBtn').textContent='Countries ('+order.length+' of '+names.length+')';drawSnapshot();drawPanels()}
-sync();
+function moveMarkers(){legend();document.querySelectorAll('.country-chart').forEach(el=>Plotly.relayout(el,{shapes:(el._gaps||[]).concat(markerShapes())}));
+ if(vzCurrent()==='table')drawTable();setMissing()}
+function setMissing(){
+ const d=dates[di], none=order.filter(n=>!valueAt(n,d)).sort(), gappy=order.filter(n=>{const t=data[n].dates;
+   for(let i=1;i<t.length;i++)if(Date.parse(t[i])-Date.parse(t[i-1])>3*365.25*86400000)return true;return false}).sort();
+ const parts=[];
+ if(none.length)parts.push('No measurement around '+fmt(d)+' for: '+none.join(', ')+'.');
+ if(gappy.length)parts.push('Periods without measurements (grey): '+gappy.join(', ')+'.');
+ if(NEVER.length)parts.push('Not in this chart (no GDP-adjusted value): '+NEVER.join(', ')+'.');
+ $('missing').textContent=parts.join(' ');
+}
+// ---- table view + CSV
+const TCOLS=[{key:'country',label:'Country'},{key:'region',label:'Region'},
+ {key:'v',label:'Valuation at selected date (%)',fmt:v=>(v>0?'+':'')+v.toFixed(1)},{key:'when',label:'Measured on'},
+ {key:'avg',label:'Average, all years (%)',fmt:v=>(v>0?'+':'')+v.toFixed(1)},
+ {key:'min',label:'Lowest (%)',fmt:v=>(v>0?'+':'')+v.toFixed(1)},{key:'max',label:'Highest (%)',fmt:v=>(v>0?'+':'')+v.toFixed(1)}];
+function drawTable(){
+ const d=dates[di];
+ vzTable($('tbl'),TCOLS,order.map(n=>{const r=valueAt(n,d),vs=data[n].values;return {country:n,region:data[n].region,
+   v:r?r.v:null,when:r?fmt(r.when):null,avg:mean[n],min:Math.min(...vs),max:Math.max(...vs)}}));
+}
+vzTabs(t=>{if(t==='table')drawTable();else document.querySelectorAll('.country-chart').forEach(el=>Plotly.Plots.resize(el))});
+$('dl').onclick=()=>vzDownload('big_mac_currency_valuation.csv',
+ [{key:'country',label:'Country'},{key:'region',label:'Region'},{key:'date',label:'Date'},{key:'v',label:'Valuation vs. US dollar (%)'}],
+ [...order].sort().flatMap(n=>data[n].dates.map((d,i)=>({country:n,region:data[n].region,date:d,v:data[n].values[i]}))));
+function drawAll(){drawSnapshot();drawPanels();setMissing();if(vzCurrent()==='table')drawTable()}
+drawAll();
 </script></body></html>'''
 
-html = (html.replace('__PLOTLY__', get_plotlyjs())
+html = (html.replace('__VIZ_CSS__', VIZ_CSS).replace('__VIZ_JS__', VIZ_JS)
+            .replace('__PICKER_CSS__', PICKER_CSS).replace('__PICKER_JS__', PICKER_JS)
+            .replace('__NEVER__', json.dumps(never))
+            .replace('__PLOTLY__', get_plotlyjs())
             .replace('__DATA__', json.dumps(data, ensure_ascii=True, allow_nan=False))
             .replace('__WORLD__', json.dumps(world, ensure_ascii=True, allow_nan=False)))
 OUTPUT.write_text(html, encoding='utf-8')

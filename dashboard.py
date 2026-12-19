@@ -26,6 +26,7 @@ HERE = Path(__file__).parent
 RED = "#DA291C"
 YELLOW = "#FFC72C"
 DARK = "#27251F"
+SIDEBAR = "#F1EADF"          # light warm sidebar
 CREAM = "#FFF8EC"
 BROWN = "#5A2E12"
 GREY = "#7A7267"
@@ -54,9 +55,12 @@ CSS = f"""
   header[data-testid="stHeader"]::after {{ content: ""; position: absolute; left: 160px; top: 50%;
       transform: translateY(-50%); width: 34px; height: 30px;
       background: url("{HEADER_BURGER}") no-repeat center / contain; }}
-  section[data-testid="stSidebar"] > div {{ background: {DARK}; }}
-  section[data-testid="stSidebar"] * {{ color: {CREAM} !important; }}
-  .block-container {{ padding-top: 4.5rem; max-width: 1200px; }}
+  section[data-testid="stSidebar"] > div {{ background: {SIDEBAR}; }}
+  section[data-testid="stSidebar"] {{ border-right: 1px solid #E6DCCB; }}
+  section[data-testid="stSidebar"] * {{ color: {DARK} !important; }}
+  section[data-testid="stSidebar"] a[aria-current="page"] {{ background: #fff !important; box-shadow: inset 3px 0 0 {GREEN}; }}
+  section[data-testid="stSidebar"] a:hover {{ background: rgba(255,255,255,.7) !important; }}
+  .block-container {{ padding: 4.5rem 2.5rem 2rem; max-width: 1680px; }}   /* use the full width of a desktop screen */
   h1, h2, h3 {{ color: {DARK}; }}
 
   /* content pages header */
@@ -67,7 +71,7 @@ CSS = f"""
                border-radius: 999px; padding: 2px 14px; font-size: .85rem;
                letter-spacing: 0; }}
   .mc-hero h1 {{ color: {DARK}; font-weight: 900; font-family: Heebo, sans-serif; letter-spacing: -.5px; margin: .5rem 0 .2rem; font-size: 2.1rem; }}
-  .mc-hero p {{ margin: 0; font-size: 1.05rem; color: {GREY}; }}
+  .mc-hero p {{ margin: .6rem 0 0; font-size: 1.3rem; font-weight: 700; line-height: 1.4; color: {DARK}; font-family: Heebo, sans-serif; }}
   .mc-hero, .mc-note {{ direction: ltr; text-align: left; }}
   .mc-hero {{ position: relative; }}
   .mc-why {{ margin-top: 14px; padding: 10px 14px; background: {CREAM}; border-radius: 12px;
@@ -120,6 +124,11 @@ CSS = f"""
 
   .info {{ background: #fff; border-radius: 16px; padding: 16px 18px; border-left: 6px solid {YELLOW};
           }}
+  .rank-teaser {{ display: flex; align-items: center; gap: 18px; margin-top: 1.2rem; padding: 18px 22px; border-radius: 18px;
+      background: linear-gradient(120deg, {GREEN}, #2E7D32); color: #fff; box-shadow: 0 6px 18px rgba(27,94,32,.2); }}
+  .rank-teaser h3 {{ color: {YELLOW} !important; margin: 0 0 4px; font-family: Heebo, sans-serif; font-weight: 900; }}
+  .rank-teaser p {{ margin: 0; color: #fff; }}
+  .rank-teaser .trophy {{ font-size: 46px; }}
   .info-row {{ display: flex; gap: 1rem; align-items: stretch; direction: ltr; margin-top: .6rem; }}
   .info-row .info {{ flex: 1 1 0; min-width: 0; }}
   .info h3 {{ margin: 0 0 6px; font-size: 1.05rem; font-weight: 900; color: {BROWN}; }}
@@ -217,7 +226,7 @@ def hero(title: str, subtitle: str, kicker: str, note: str = "", why: str = "") 
            f'<div class="mc-bubble">{note}</div></details>') if note else ""
     st.markdown(
         f'<div class="mc-hero"><span class="mc-kicker">{kicker}</span>'
-        f"<h1>{title}</h1><p>{subtitle}</p>"
+        f"<p>{subtitle}</p>"            # the chart's own frame carries the title, so it is not repeated here
         + (f'<div class="mc-why">{why}</div>' if why else "")
         + "</div>",
         unsafe_allow_html=True,
@@ -247,17 +256,33 @@ def team_html(script: str, html_rel: str) -> str:
 EMBED_STYLE = f"""<style>
   html, body {{ background: {CREAM} !important; }}
   main, body > .wrap, body > .page {{ background: transparent !important; }}
-  .stick {{ background: {CREAM} !important; }}
   body > .wrap {{ background: #fff !important; border-radius: 16px; padding: 14px; box-shadow: 0 2px 10px rgba(90,46,18,.07); }}
   .panel, .calc, aside, #detail {{ border-color: #EFE6D6 !important; border-radius: 16px !important;
       box-shadow: 0 2px 10px rgba(90,46,18,.07); }}
-</style>"""
+</style>
+<script>
+  // a click inside a chart also closes the dashboard's open help bubble
+  document.addEventListener('click', () => {{ try {{ parent.document.querySelectorAll('details.mc-help[open]')
+      .forEach(d => d.open = false); }} catch (e) {{}} }});
+</script>"""
+
+# Closes the red question-mark bubble when clicking anywhere else on the page (or pressing Esc).
+CLOSE_HELP = """<script>
+  const d = window.parent.document;
+  if (!d.__bmHelp) {
+    d.__bmHelp = true;
+    const close = t => d.querySelectorAll('details.mc-help[open]').forEach(x => { if (!t || !x.contains(t)) x.open = false; });
+    d.addEventListener('click', e => close(e.target));
+    d.addEventListener('keydown', e => { if (e.key === 'Escape') close(null); });
+  }
+</script>"""
 
 
 def embed(script: str, html_rel: str, height: int) -> None:
     html = team_html(script, html_rel)
     html = html.replace("</head>", EMBED_STYLE + "</head>", 1) if "</head>" in html else EMBED_STYLE + html
     components.html(html, height=height, scrolling=True)
+    components.html(CLOSE_HELP, height=0)
 
 
 # ---------------------------------------------------------------- home page
@@ -329,6 +354,13 @@ def home() -> None:
             )
             st.page_link(pages[key], label=BUTTONS[key])
 
+    # invitation to the ranking game
+    st.markdown(flat('''<div class="home rank-teaser"><div class="trophy">🏆</div><div>
+        <h3>Where does your country rank?</h3>
+        <p>See your country's place in the world by the price of a Big Mac, and play <b>Higher or Lower</b> with the flags.</p></div></div>'''),
+        unsafe_allow_html=True)
+    st.page_link(p_rank, label="Open the world ranking", icon=":material/emoji_events:")
+
     cards = "".join(f'<div class="home info"><h3>{t}</h3><p>{x}</p></div>' for t, x in INFO_CARDS)
     st.markdown(flat(f'<div class="info-row">{cards}</div>'), unsafe_allow_html=True)
 
@@ -346,42 +378,30 @@ Q2 = ("How has the cost of a Big Mac changed over the years? Does the change mat
 
 # "How to use" text shown in the red question-mark bubble above each visualization
 HELP = {
-    "t1": """<b>What you see:</b> each bar is the number of minutes someone earning the average hourly wage
-      has to work to buy one Big Mac. Shorter bar = more affordable.
-      <ul>
-      <li><b>Countries</b> menu: pick countries by region, search, or use Select all / Select region.</li>
-      <li><b>Year slider</b> and <b>▶ Play</b>: move through the years. The slider only offers years in which
-          the selected countries have wage data. The title and the slider stay on top while you scroll.</li>
-      <li>The scale is the same for every year, so bar lengths can be compared between years.</li>
-      <li><b>How many Big Macs?</b> (the burger button in the bar) opens a calculator in its own window:
-          enter the minutes you worked to see how many Big Macs they buy. It has its own red question mark
-          that explains how to use it.</li>
-      <li>Hover a bar for its exact value. Selected countries without wage data that year are listed under the chart.</li>
+    "t1": """<ul>
+      <li><b>Countries</b>: choose countries or whole regions.</li>
+      <li><b>Year</b> slider or <b>▶ Play</b>: move through the years.</li>
+      <li><b>Table</b> tab: the same numbers as a table; <b>Download CSV</b> saves them.</li>
+      <li><b>How many Big Macs?</b> opens the calculator.</li>
       </ul>""",
-    "t3a": """<b>What you see:</b> each circle is a country, measured from its first year in the data.
-      Right = more general inflation, up = bigger rise in the Big Mac price.
-      Above the dashed line = the Big Mac rose faster than inflation. Circle size = GDP per capita.
-      <ul>
-      <li><b>Colour by</b>: choose what the colour shows: the currency against the US dollar (red = weakened,
-          blue = strengthened) or the region.</li>
-      <li><b>Countries</b> menu: pick countries by region, search, Select all / Select region.</li>
-      <li><b>Year slider</b> and <b>▶ Play</b>: watch the circles move year by year.</li>
-      <li><b>Main group / Show all</b>: focus on where most countries are, or include the extreme ones.</li>
-      <li><b>Chart tools</b> (top right of the chart): the magnifier lets you drag a box to cut out and enlarge
-          any area, the arrows move the view, the house resets it, the camera downloads an image.
-          Hover an icon to see what it does.</li>
-      <li>Hover a circle for the exact numbers.</li>
+    "t3a": """<ul>
+      <li><b>Countries</b>: choose countries or whole regions.</li>
+      <li><b>Year</b> slider or <b>▶ Play</b>: move through the years.</li>
+      <li><b>Colour by</b>: currency or region.</li>
+      <li><b>Main group / Show all</b>: zoom level. Hover a circle for details.</li>
+      <li><b>Table</b> tab and <b>Download CSV</b> for the numbers.</li>
       </ul>""",
-    "t4": """<b>What you see:</b> one small chart per country showing how far its currency is over (orange, above 0)
-      or under (blue, below 0) its Big Mac fair value against the US dollar, adjusted for GDP.
-      <ul>
-      <li><b>Countries</b> menu: pick countries by region, search, Select all / Select region.</li>
-      <li><b>Sort by</b>: the order you added them, average valuation, or name.</li>
-      <li><b>Same scale</b>: all charts share the y-axis so heights can be compared.</li>
-      <li><b>World median</b> and <b>Middle 50% band</b>: turn the world reference on or off.</li>
-      <li><b>Click a chart</b> to enlarge it; drag across it to zoom into a period, double-click to reset,
-          <b>← Back</b> to return.</li>
-      <li><b>Side by side</b> tab: open it to compare all selected countries at one date with the date slider.</li>
+    "t4": """<ul>
+      <li><b>Countries</b>: choose countries or whole regions; <b>Sort by</b> orders the charts.</li>
+      <li>Tick <b>World median</b> or <b>Middle 50% band</b> to compare with the world.</li>
+      <li><b>Click a chart</b> to enlarge it; <b>← Back</b> returns.</li>
+      <li><b>Side by side</b>: compare all countries at one date.</li>
+      <li><b>Table</b> tab and <b>Download CSV</b> for the numbers.</li>
+      </ul>""",
+    "rank": """<ul>
+      <li><b>Leaderboard</b>: choose your country and a year to see its place.</li>
+      <li>Click any row to jump to that country.</li>
+      <li><b>Higher or Lower</b>: click the flag with the more expensive Big Mac.</li>
       </ul>""",
 }
 
@@ -395,14 +415,20 @@ def page_t1() -> None:
 
 def page_t3a() -> None:
     hero("Price vs. inflation", Q2, "Task 2", HELP["t3a"], WHY["t2"])
-    embed("task3_alt_B_select.py", "task3_alt_B_select.html", 1040)
+    embed("task3_alt_B_select.py", "task3_alt_B_select.html", 980)
 
 
 def page_t4() -> None:
     hero("Currency valuation over time",
          "Is the local currency over- or undervalued against the US dollar, according to the Big Mac Index?", "Task 3",
          HELP["t4"], WHY["t3"])
-    embed("task4_currency_valuation_compare.py", "task4_currency_valuation_compare.html", 1600)
+    embed("task4_currency_valuation_compare.py", "task4_currency_valuation_compare.html", 1200)
+
+
+def page_rank() -> None:
+    hero("World Big Mac ranking", "Where does your country rank by the price of a Big Mac in US dollars?", "Extra",
+         HELP["rank"])
+    embed("world_ranking.py", "world_ranking.html", 940)
 
 
 # ---------------------------------------------------------------- navigation
@@ -410,6 +436,7 @@ home_p = st.Page(home, title="Home", icon=":material/home:", default=True)
 p_t1 = st.Page(page_t1, title="Work minutes", icon=":material/timer:")
 p_t3a = st.Page(page_t3a, title="Price & inflation", icon=":material/compare_arrows:")
 p_t4 = st.Page(page_t4, title="Currency valuation", icon=":material/currency_exchange:")
+p_rank = st.Page(page_rank, title="World ranking", icon=":material/emoji_events:")
 
 st.markdown(CSS, unsafe_allow_html=True)
-st.navigation([home_p, p_t1, p_t3a, p_t4]).run()
+st.navigation([home_p, p_t1, p_t3a, p_t4, p_rank]).run()

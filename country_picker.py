@@ -2,7 +2,7 @@
 
 A "Countries (n of N)" button that opens a popup menu: search box, Select all /
 Clear all / Reset, and the countries grouped by region (A-Z inside each region),
-with a "Select region" shortcut per region.
+with a checkbox per region that adds or removes the whole region.
 
 Usage inside a generated HTML page:
     <style> ... PICKER_CSS ... </style>
@@ -29,11 +29,13 @@ PICKER_CSS = """
 .cp-actions button{font:inherit;font-size:13px;background:#fff;border:1px solid #cbd4df;border-radius:5px;padding:4px 8px;cursor:pointer;margin:0}
 .cp-actions button:hover{background:#edf2f7}
 .cp-list{max-height:330px;overflow:auto}
-.cp-region{font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#7b8794;margin:10px 0 2px;
-  display:flex;justify-content:space-between;align-items:center}
-.cp-region button{font:inherit;font-size:11px;padding:1px 6px;text-transform:none;letter-spacing:0;font-weight:normal;
-  background:#fff;border:1px solid #cbd4df;border-radius:5px;cursor:pointer;margin:0}
-.cp-list label{display:block;padding:3px 0;cursor:pointer;font-size:14px}
+.cp-region{display:flex;align-items:center;gap:6px;margin:10px 0 2px;padding:3px 4px;border-radius:5px;cursor:pointer;
+  font-size:12px;font-weight:bold;letter-spacing:.05em;text-transform:uppercase;color:#465567;background:#f1f4f7}
+.cp-region:hover{background:#e6ecf2}
+.cp-region .cnt{margin-left:auto;font-weight:normal;letter-spacing:0;text-transform:none;color:#7b8794}
+.cp-list label{display:block;padding:3px 0 3px 18px;cursor:pointer;font-size:14px}
+.cp-list label.cp-region{display:flex;padding:4px 6px}
+.cp-list input[type=checkbox]{accent-color:#2E7D32}
 .cp-list [hidden]{display:none}
 """
 
@@ -54,21 +56,27 @@ function countryPicker(o){
     +'<div class="cp-list"></div></div>';
   o.mount.append(root);
   const btn=root.querySelector('.cp-btn'), list=root.querySelector('.cp-list');
+  const drop=n=>{o.selected.delete(n);if(o.order){const i=o.order.indexOf(n);if(i>=0)o.order.splice(i,1)}};
   for(const r of regions){
-    const h=document.createElement('div');h.className='cp-region';h.dataset.region=r;
+    // region row: one click adds the whole region, a second click removes it (partly selected = "-")
+    const h=document.createElement('label');h.className='cp-region';h.dataset.region=r;
+    const rc=document.createElement('input');rc.type='checkbox';rc.className='cp-rc';rc.dataset.region=r;
+    rc.setAttribute('aria-label','Select or remove all of '+r);
     const t=document.createElement('span');t.textContent=r;
-    const b=document.createElement('button');b.type='button';b.textContent='Select region';
-    b.onclick=()=>{byRegion(r).forEach(add);sync()};
-    h.append(t,b);list.append(h);
+    const cnt=document.createElement('span');cnt.className='cnt';
+    rc.onchange=()=>{const all=byRegion(r).every(n=>o.selected.has(n));byRegion(r).forEach(all?drop:add);sync()};
+    h.append(rc,t,cnt);list.append(h);
     for(const n of byRegion(r)){
       const l=document.createElement('label'),cb=document.createElement('input');
       cb.type='checkbox';cb.dataset.country=n;l.dataset.region=r;
-      cb.onchange=()=>{if(cb.checked)add(n);else{o.selected.delete(n);if(o.order){const i=o.order.indexOf(n);if(i>=0)o.order.splice(i,1)}}label();o.onChange()};
+      cb.onchange=()=>{if(cb.checked)add(n);else drop(n);label();o.onChange()};
       l.append(cb,document.createTextNode(' '+nameOf[n]));list.append(l);
     }
   }
-  function label(){btn.textContent=(o.label||'Countries')+' ('+o.selected.size+' of '+all.length+')'}
-  function sync(){for(const cb of list.querySelectorAll('input'))cb.checked=o.selected.has(cb.dataset.country);label();o.onChange()}
+  function label(){btn.textContent=(o.label||'Countries')+' ('+o.selected.size+' of '+all.length+')';
+    for(const rc of list.querySelectorAll('.cp-rc')){const ns=byRegion(rc.dataset.region),k=ns.filter(n=>o.selected.has(n)).length;
+      rc.checked=k===ns.length;rc.indeterminate=k>0&&k<ns.length;rc.parentNode.querySelector('.cnt').textContent=k+' / '+ns.length}}
+  function sync(){for(const cb of list.querySelectorAll('input[data-country]'))cb.checked=o.selected.has(cb.dataset.country);label();o.onChange()}
   root.querySelector('input[type=search]').oninput=e=>{const q=e.target.value.toLowerCase();
     list.querySelectorAll('label').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(q));
     list.querySelectorAll('.cp-region').forEach(h=>h.hidden=![...list.querySelectorAll('label[data-region="'+h.dataset.region+'"]')].some(l=>!l.hidden))};
@@ -76,8 +84,10 @@ function countryPicker(o){
   root.querySelector('[data-a=clear]').onclick=()=>{o.selected.clear();if(o.order)o.order.length=0;sync()};
   root.querySelector('[data-a=reset]').onclick=()=>{o.selected.clear();if(o.order)o.order.length=0;(o.defaults||[]).forEach(add);sync()};
   btn.onclick=e=>{e.stopPropagation();root.classList.toggle('open')};
-  document.addEventListener('click',e=>{if(!root.contains(e.target))root.classList.remove('open')});
-  for(const cb of list.querySelectorAll('input'))cb.checked=o.selected.has(cb.dataset.country);label();
+  btn.setAttribute('aria-haspopup','true');
+  document.addEventListener('click',e=>{if(!root.contains(e.target))root.classList.remove('open')});   // click anywhere else closes
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')root.classList.remove('open')});
+  for(const cb of list.querySelectorAll('input[data-country]'))cb.checked=o.selected.has(cb.dataset.country);label();
   return {sync,label};
 }
 """
